@@ -1,34 +1,20 @@
-import { createPool, Pool } from "mysql2/promise";
+import { Pool } from 'pg';
 
-let pool: Pool;
+let pool: Pool | undefined;
 
-export function getPool() {
+export function getPool(): Pool {
   if (!pool) {
-    
     const connectionString = process.env.DATABASE_URL;
-
-    if (connectionString) {
-      pool = createPool({
-        uri: connectionString,
-        ssl: {
-          rejectUnauthorized: false 
-        },
-        waitForConnections: true,
-        connectionLimit: 10,
-        queueLimit: 0
-      });
-    } else {
-
-      pool = createPool({
-        host: 'localhost',
-        port: 3306,
-        password: '',
-        user: 'root',
-        database: 'marmolesthomas',
-        waitForConnections: true,
-        connectionLimit: 10,
-      });
+    if (!connectionString) {
+      throw new Error('Falta la variable de entorno DATABASE_URL');
     }
+
+    pool = new Pool({
+      connectionString,
+      ssl: { rejectUnauthorized: false },
+      max: 10,
+    });
   }
+
   return pool;
 }

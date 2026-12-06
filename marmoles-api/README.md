@@ -1,8 +1,14 @@
 # API de Mármoles Thomas
 
+## PostgreSQL en Neon
+
+La API usa PostgreSQL mediante `pg`. Para desarrollo local, creá `marmoles-api/.env` con la variable `DATABASE_URL` de Neon. La conexión habilita SSL con `rejectUnauthorized: false`; no uses `.env.local` ni compartas el valor de esta variable. En el entorno de despliegue, configurá `DATABASE_URL` como variable secreta.
+
+La API carga `.env` al iniciar y falla explícitamente cuando `DATABASE_URL` no está configurada.
+
 ## Imágenes en Cloudinary
 
-La API sube las imágenes a Cloudinary y guarda en MySQL el `public_id` y la URL HTTPS (`secure_url`). Configurá estas variables de entorno en el servicio de la API (por ejemplo, Render):
+La API sube las imágenes a Cloudinary y guarda en PostgreSQL el `public_id` y la URL HTTPS (`secure_url`). Configurá estas variables de entorno en el servicio de la API (por ejemplo, Render):
 
 | Variable | Valor |
 | --- | --- |

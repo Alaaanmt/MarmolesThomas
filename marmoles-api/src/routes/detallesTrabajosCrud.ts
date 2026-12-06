@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import type { PoolClient } from 'pg';
 import { getPool } from '../config/db';
 import { persistImages, removeUploadedImages, runMulter, type PersistedImage } from '../utils/upload';
 
@@ -27,7 +27,8 @@ export async function actualizarDetalleTrabajo(req: Request, res: Response, next
 
   let files: Express.Multer.File[] = [];
   let uploadedImages: PersistedImage[] = [];
-  let connection: PoolConnection | undefined;
+  let connection: PoolClient | undefined;
+  let transactionStarted = false;
   try {
     files = await runMulter(req, res);
     const fields = parseFields(req.body);
@@ -38,23 +39,26 @@ export async function actualizarDetalleTrabajo(req: Request, res: Response, next
       });
     }
 
-    connection = await getPool().getConnection();
-    await connection.beginTransaction();
-    const [existing] = await connection.execute<RowDataPacket[]>(
-      'SELECT id FROM detallestrabajos WHERE id = ?',
+    connection = await getPool().connect();
+    await connection.query('BEGIN');
+    transactionStarted = true;
+    const existing = await connection.query(
+      'SELECT id FROM detallestrabajos WHERE id = $1',
       [id]
     );
-    if (existing.length === 0) {
-      await connection.rollback();
+    if (existing.rowCount === 0) {
+      await connection.query('ROLLBACK');
+      transactionStarted = false;
       return res.status(404).json({ status: 'error', message: 'No se encontró el trabajo' });
     }
 
     uploadedImages = files.length ? await persistImages(files, connection) : [];
-    await connection.execute(
-      'UPDATE detallestrabajos SET nuestroTrabajoId = ?, titulo = ?, imagen_id = COALESCE(?, imagen_id) WHERE id = ?',
+    await connection.query(
+      'UPDATE detallestrabajos SET "nuestroTrabajoId" = $1, titulo = $2, imagen_id = COALESCE($3, imagen_id) WHERE id = $4',
       [fields.nuestroTrabajoId, fields.titulo, uploadedImages[0]?.id ?? null, id]
     );
-    await connection.commit();
+    await connection.query('COMMIT');
+    transactionStarted = false;
 
     return res.json({
       status: 'ok',
@@ -65,7 +69,10 @@ export async function actualizarDetalleTrabajo(req: Request, res: Response, next
       }
     });
   } catch (error) {
-    if (connection) await connection.rollback();
+    if (connection && transactionStarted) {
+      await connection.query('ROLLBACK');
+      transactionStarted = false;
+    }
     if (uploadedImages.length > 0) {
       try {
         await removeUploadedImages(uploadedImages);
@@ -86,11 +93,11 @@ export async function eliminarDetalleTrabajo(req: Request, res: Response, next: 
   }
 
   try {
-    const [result] = await getPool().execute<ResultSetHeader>(
-      'DELETE FROM detallestrabajos WHERE id = ?',
+    const result = await getPool().query(
+      'DELETE FROM detallestrabajos WHERE id = $1 RETURNING id',
       [id]
     );
-    if (result.affectedRows === 0) {
+    if (result.rowCount === 0) {
       return res.status(404).json({ status: 'error', message: 'No se encontró el trabajo' });
     }
     return res.json({ status: 'ok', data: { id } });

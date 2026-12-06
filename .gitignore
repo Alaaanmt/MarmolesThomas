@@ -8,3 +8,5 @@ build/
 
 #Carpeta
 marmoles-back/
+.neon
+.env.local

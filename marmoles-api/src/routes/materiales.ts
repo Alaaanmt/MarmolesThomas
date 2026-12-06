@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { getPool } from '../config/db';
-import { PoolConnection, ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import type { PoolClient } from 'pg';
 import { persistImages, removeUploadedImages, runMulter, type PersistedImage } from '../utils/upload';
 
 const materialTables = {
@@ -30,7 +30,8 @@ export function crearMaterial(material: Material) {
   return async (req: Request, res: Response, next: NextFunction) => {
     let files: Express.Multer.File[] = [];
     let uploadedImages: PersistedImage[] = [];
-    let connection: PoolConnection | undefined;
+    let connection: PoolClient | undefined;
+    let transactionStarted = false;
 
     try {
       files = await runMulter(req, res);
@@ -48,26 +49,31 @@ export function crearMaterial(material: Material) {
         });
       }
 
-      connection = await getPool().getConnection();
-      await connection.beginTransaction();
+      connection = await getPool().connect();
+      await connection.query('BEGIN');
+      transactionStarted = true;
       uploadedImages = await persistImages(files, connection);
-      const [result] = await connection.execute<ResultSetHeader>(
-        `INSERT INTO ${materialTables[material]} (color, detalle, imagen_id) VALUES (?, ?, ?)`,
+      const result = await connection.query<{ id: number }>(
+        `INSERT INTO ${materialTables[material]} (color, detalle, imagen_id) VALUES ($1, $2, $3) RETURNING id`,
         [fields.color, fields.detalle, uploadedImages[0]?.id ?? null]
       );
-      await connection.commit();
+      await connection.query('COMMIT');
+      transactionStarted = false;
 
       return res.status(201).json({
         status: 'ok',
         data: {
-          id: result.insertId,
+          id: result.rows[0].id,
           ...fields,
           imagen_id: uploadedImages[0]?.id ?? null,
           path: uploadedImages[0]?.path ?? null
         }
       });
     } catch (error) {
-      if (connection) await connection.rollback();
+      if (connection && transactionStarted) {
+        await connection.query('ROLLBACK');
+        transactionStarted = false;
+      }
       if (uploadedImages.length > 0) {
         try {
           await removeUploadedImages(uploadedImages);
@@ -86,7 +92,8 @@ export function actualizarMaterial(material: Material) {
   return async (req: Request, res: Response, next: NextFunction) => {
     let files: Express.Multer.File[] = [];
     let uploadedImages: PersistedImage[] = [];
-    let connection: PoolConnection | undefined;
+    let connection: PoolClient | undefined;
+    let transactionStarted = false;
 
     try {
       const id = parseId(req.params.id);
@@ -103,23 +110,26 @@ export function actualizarMaterial(material: Material) {
         });
       }
 
-      connection = await getPool().getConnection();
-      await connection.beginTransaction();
-      const [existing] = await connection.execute<RowDataPacket[]>(
-        `SELECT id FROM ${materialTables[material]} WHERE id = ?`,
+      connection = await getPool().connect();
+      await connection.query('BEGIN');
+      transactionStarted = true;
+      const existing = await connection.query(
+        `SELECT id FROM ${materialTables[material]} WHERE id = $1`,
         [id]
       );
-      if (existing.length === 0) {
-        await connection.rollback();
+      if (existing.rowCount === 0) {
+        await connection.query('ROLLBACK');
+        transactionStarted = false;
         return res.status(404).json({ status: 'error', message: 'No se encontró el material' });
       }
 
       uploadedImages = files.length ? await persistImages(files, connection) : [];
-      await connection.execute(
-        `UPDATE ${materialTables[material]} SET color = ?, detalle = ?, imagen_id = COALESCE(?, imagen_id) WHERE id = ?`,
+      await connection.query(
+        `UPDATE ${materialTables[material]} SET color = $1, detalle = $2, imagen_id = COALESCE($3, imagen_id) WHERE id = $4`,
         [fields.color, fields.detalle, uploadedImages[0]?.id ?? null, id]
       );
-      await connection.commit();
+      await connection.query('COMMIT');
+      transactionStarted = false;
 
       return res.json({
         status: 'ok',
@@ -130,7 +140,10 @@ export function actualizarMaterial(material: Material) {
         }
       });
     } catch (error) {
-      if (connection) await connection.rollback();
+      if (connection && transactionStarted) {
+        await connection.query('ROLLBACK');
+        transactionStarted = false;
+      }
       if (uploadedImages.length > 0) {
         try {
           await removeUploadedImages(uploadedImages);
@@ -153,11 +166,11 @@ export function eliminarMaterial(material: Material) {
     }
 
     try {
-      const [result] = await getPool().execute<ResultSetHeader>(
-        `DELETE FROM ${materialTables[material]} WHERE id = ?`,
+      const result = await getPool().query(
+        `DELETE FROM ${materialTables[material]} WHERE id = $1 RETURNING id`,
         [id]
       );
-      if (result.affectedRows === 0) {
+      if (result.rowCount === 0) {
         return res.status(404).json({ status: 'error', message: 'No se encontró el material' });
       }
       return res.json({ status: 'ok', data: { id } });

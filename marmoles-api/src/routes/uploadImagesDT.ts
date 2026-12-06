@@ -1,12 +1,13 @@
 import { NextFunction, Request, Response } from 'express';
 import { getPool } from '../config/db';
 import { persistImages, removeUploadedImages, runMulter, type PersistedImage } from '../utils/upload';
-import { PoolConnection, ResultSetHeader } from 'mysql2/promise';
+import type { PoolClient } from 'pg';
 
 export async function subirImagenDT(req: Request, res: Response, next: NextFunction) {
     let files: Express.Multer.File[] = [];
     let uploadedImages: PersistedImage[] = [];
-    let connection: PoolConnection | undefined;
+    let connection: PoolClient | undefined;
+    let transactionStarted = false;
     try {
         files = await runMulter(req, res);
         const body = req.body as Record<string, unknown>;
@@ -28,19 +29,21 @@ export async function subirImagenDT(req: Request, res: Response, next: NextFunct
         }
 
         const pool = getPool();
-        connection = await pool.getConnection();
-        await connection.beginTransaction();
+        connection = await pool.connect();
+        await connection.query('BEGIN');
+        transactionStarted = true;
         uploadedImages = await persistImages(files, connection);
-        const [rowDetalle] = await connection.execute<ResultSetHeader>(
-            'INSERT INTO detallestrabajos (nuestroTrabajoId, titulo, imagen_id) VALUES (?, ?, ?)',
+        const rowDetalle = await connection.query<{ id: number }>(
+            'INSERT INTO detallestrabajos ("nuestroTrabajoId", titulo, imagen_id) VALUES ($1, $2, $3) RETURNING id',
             [nuestroTrabajoId, titulo, uploadedImages[0].id]
         );
-        await connection.commit();
+        await connection.query('COMMIT');
+        transactionStarted = false;
 
         return res.status(201).json({
             status: 'ok',
             data: {
-                id: rowDetalle.insertId,
+                id: rowDetalle.rows[0].id,
                 titulo: titulo,
                 nuestroTrabajoId: nuestroTrabajoId,
                 imagen: {
@@ -51,7 +54,10 @@ export async function subirImagenDT(req: Request, res: Response, next: NextFunct
             }
         });
     } catch (error) {
-        if (connection) await connection.rollback();
+        if (connection && transactionStarted) {
+            await connection.query('ROLLBACK');
+            transactionStarted = false;
+        }
         if (uploadedImages.length > 0) {
             try {
                 await removeUploadedImages(uploadedImages);

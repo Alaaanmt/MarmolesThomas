@@ -1,7 +1,7 @@
 import { v2 as cloudinary } from "cloudinary";
 import type { UploadApiResponse } from "cloudinary";
 import multer from "multer";
-import { Pool, PoolConnection, ResultSetHeader } from "mysql2/promise";
+import type { Pool, PoolClient, QueryResultRow } from "pg";
 import { Request, Response } from "express";
 
 cloudinary.config({
@@ -65,20 +65,20 @@ export const uploadImages = multer({
   }
 }).array('image', 1);
 
-export async function persistImages(files: Express.Multer.File[], pool: Pool | PoolConnection): Promise<PersistedImage[]> {
+export async function persistImages(files: Express.Multer.File[], pool: Pool | PoolClient): Promise<PersistedImage[]> {
   const results: PersistedImage[] = [];
 
   for (const file of files) {
     const uploaded = await uploadToCloudinary(file.buffer);
 
     try {
-      const [res] = await pool.execute<ResultSetHeader>(
-        'INSERT INTO archivos (nombre, path) VALUES (?, ?)',
+      const res = await pool.query<QueryResultRow & { id: number }>(
+        'INSERT INTO archivos (nombre, path) VALUES ($1, $2) RETURNING id',
         [uploaded.public_id, uploaded.secure_url]
       );
 
       results.push({
-        id: res.insertId,
+        id: res.rows[0].id,
         nombre: uploaded.public_id,
         path: uploaded.secure_url,
       });
