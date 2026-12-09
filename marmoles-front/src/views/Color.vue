@@ -136,18 +136,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import axios from 'axios'
 import OrderPreview from '@/components/OrderPreview.vue'
 import MaterialStrip from '@/components/MaterialStrip.vue'
 import { useOrderStore } from '@/stores/Order'
-import { baseUrl } from '@/utilities'
 import type { MaterialOption, OrderProductId } from '@/types/order'
-
-interface ApiMaterial {
-  id: number
-  color: string
-  path: string
-}
 
 interface MaterialGroup {
   key: 'granitos' | 'silestones' | 'marmoles'
@@ -159,13 +151,13 @@ const route = useRoute()
 const router = useRouter()
 const orderStore = useOrderStore()
 
-const isLoading = ref(true)
+const isLoading = ref(!orderStore.colorsLoaded)
 const formError = ref('')
 
-const granites = ref<MaterialOption[]>([])
-const quartz = ref<MaterialOption[]>([])
-const marbles = ref<MaterialOption[]>([])
-const melamines = ref<MaterialOption[]>([])
+const granites = computed(() => orderStore.colors.filter(item => item.category === 'granitos'))
+const quartz = computed(() => orderStore.colors.filter(item => item.category === 'silestones'))
+const marbles = computed(() => orderStore.colors.filter(item => item.category === 'marmoles'))
+const melamines = computed(() => orderStore.colors.filter(item => item.category === 'melaminas'))
 
 const previewCompanion = ref<'mesada' | 'vanitory' | null>(orderStore.previewCompanion)
 const selectedStone = ref<MaterialOption | null>(null)
@@ -246,23 +238,9 @@ function selectMelamine(item: MaterialOption) {
   orderStore.setMelamineColor(item.id, item.color, item.path)
 }
 
-function normalizeMaterials(items: ApiMaterial[], category: MaterialOption['category']): MaterialOption[] {
-  return items.map(item => ({ id: item.id, color: item.color, path: item.path, category }))
-}
-
 async function loadMaterials() {
   try {
-    const [graniteResponse, quartzResponse, marbleResponse, melamineResponse] = await Promise.all([
-      axios.get(`${baseUrl}/granitodetalles`),
-      axios.get(`${baseUrl}/silestonedetalles`),
-      axios.get(`${baseUrl}/marmoldetalles`),
-      axios.get(`${baseUrl}/melaminadetalles`),
-    ])
-
-    granites.value = normalizeMaterials(graniteResponse.data.data as ApiMaterial[], 'granitos')
-    quartz.value = normalizeMaterials(quartzResponse.data.data as ApiMaterial[], 'silestones')
-    marbles.value = normalizeMaterials(marbleResponse.data.data as ApiMaterial[], 'marmoles')
-    melamines.value = normalizeMaterials(melamineResponse.data.data as ApiMaterial[], 'melaminas')
+    await orderStore.fetchColors()
 
     selectedStone.value = granites.value.concat(quartz.value, marbles.value)
       .find(item => item.id === orderStore.selectedStoneId && item.category === orderStore.selectedStoneCategory) ?? null

@@ -1,4 +1,6 @@
 import { defineStore } from 'pinia'
+import axios from 'axios'
+import { baseUrl } from '@/utilities'
 import type {
     OrderComponent,
     OrderProductId,
@@ -6,6 +8,18 @@ import type {
     ProductMeasurements,
     MaterialOption,
 } from '@/types/order'
+
+interface ApiMaterial {
+    id: number
+    color: string
+    path: string
+}
+
+interface ApiResponse<T> {
+    data: T
+}
+
+let colorsFetchPromise: Promise<void> | null = null
 
 const productNames: Record<OrderProductId, string> = {
     1: 'Mesada',
@@ -47,6 +61,9 @@ export const useOrderStore = defineStore('order', {
 
         selectedColorId: null as number | null,
         selectedColorName: '',
+        colors: [] as MaterialOption[],
+        colorsLoaded: false,
+        colorsLoading: false,
 
 
         largo: '',
@@ -62,6 +79,53 @@ export const useOrderStore = defineStore('order', {
     }),
 
     actions: {
+        async fetchColors() {
+            if (this.colorsLoaded) return
+            if (colorsFetchPromise) {
+                await colorsFetchPromise
+                return
+            }
+
+            this.colorsLoading = true
+            const request = (async () => {
+                try {
+                    const [graniteResponse, quartzResponse, marbleResponse, melamineResponse] = await Promise.all([
+                        axios.get<ApiResponse<ApiMaterial[]>>(`${baseUrl}/granitodetalles`),
+                        axios.get<ApiResponse<ApiMaterial[]>>(`${baseUrl}/silestonedetalles`),
+                        axios.get<ApiResponse<ApiMaterial[]>>(`${baseUrl}/marmoldetalles`),
+                        axios.get<ApiResponse<ApiMaterial[]>>(`${baseUrl}/melaminadetalles`),
+                    ])
+
+                    const normalize = (
+                        items: ApiMaterial[],
+                        category: MaterialOption['category'],
+                    ): MaterialOption[] => items.map(item => ({
+                        id: item.id,
+                        color: item.color,
+                        path: item.path,
+                        category,
+                    }))
+
+                    this.colors = [
+                        ...normalize(graniteResponse.data.data, 'granitos'),
+                        ...normalize(quartzResponse.data.data, 'silestones'),
+                        ...normalize(marbleResponse.data.data, 'marmoles'),
+                        ...normalize(melamineResponse.data.data, 'melaminas'),
+                    ]
+                    this.colorsLoaded = true
+                } finally {
+                    this.colorsLoading = false
+                }
+            })()
+
+            colorsFetchPromise = request
+            try {
+                await request
+            } finally {
+                if (colorsFetchPromise === request) colorsFetchPromise = null
+            }
+        },
+
         setProducts(ids: OrderProductId[]) {
             const sortedIds = sortProductIds(ids)
             this.selectedProductIds = sortedIds

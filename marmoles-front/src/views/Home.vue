@@ -40,7 +40,7 @@
         </div>
       </div>
       <div class="relative h-72 overflow-hidden md:h-[28rem]">
-        <img src="/img/image.jpg" alt="Mesada de granito instalada en una cocina" class="h-full w-full object-cover object-center">
+        <img src="/img/granite/mesadaYalzada.png" alt="Mesada de granito instalada en una cocina" class="h-full w-full object-cover object-center">
       </div>
     </div>
   </section>
@@ -60,25 +60,15 @@
         </div>
       </div>
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:auto-rows-[13rem] lg:grid-cols-12 lg:gap-6">
-        <template v-if="isLoading">
-          <div v-for="n in 3" :key="n" class="relative h-56 overflow-hidden lg:h-full" :class="n === 1 ? 'sm:col-span-2 lg:col-span-7 lg:row-span-2' : 'lg:col-span-5'">
-            <div class="skeleton absolute inset-0"></div>
-            <div class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-neutral-950/75 px-4 py-3">
-              <div class="skeleton h-6 w-2/5"></div>
-              <div class="skeleton h-5 w-1/4"></div>
-            </div>
-          </div>
-        </template>
         <RouterLink
           v-for="(item, index) in works"
-          v-else
           :key="item.id"
-          :to="'/' + item.ruta"
+          :to="item.ruta"
           class="group relative block h-56 overflow-hidden bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-600 lg:h-full"
           :class="index === 0 ? 'sm:col-span-2 lg:col-span-7 lg:row-span-2' : index === 1 || index === 2 ? 'lg:col-span-5' : 'lg:col-span-4'"
           :aria-label="`Ver trabajos de ${item.titulo}`"
         >
-          <img :src="item.path ?? '/img/logo.png'" :alt="item.titulo" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+          <img :src="item.path" :alt="item.titulo" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
           <div class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-neutral-950/75 px-4 py-3 text-white md:px-5 md:py-4">
             <p class="text-lg font-semibold md:text-xl">{{ item.titulo }}</p>
             <span class="shrink-0 bg-cyan-700 px-3 py-2 text-sm font-semibold transition-colors group-hover:bg-cyan-600">
@@ -196,7 +186,7 @@
         </RouterLink>
       </div>
       <div class="grid grid-cols-2 gap-4 sm:gap-6 lg:col-span-8">
-        <template v-if="isLoading">
+        <template v-if="isFurnitureLoading">
           <div v-for="n in 4" :key="n" class="space-y-3">
             <div class="skeleton aspect-[4/3] w-full"></div>
             <div class="skeleton h-5 w-2/3"></div>
@@ -219,6 +209,7 @@
 // VUE
 import { computed, onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import { useOrderStore } from '@/stores/Order';
 
 // AXIOS
 import axios from 'axios';
@@ -239,22 +230,34 @@ import 'aos/dist/aos.css';
 
 // DATA
 const imagesCarrousel = [
-  { id: 1, img: '/img/image.jpg', text: 'Mesadas', alt: 'Mesada de piedra instalada en una cocina' },
-  { id: 2, img: '/img/Mueble1.jpg', text: 'Muebles', alt: 'Mueble a medida realizado en el taller' },
+  { id: 1, img: '/img/granite/image.png', text: 'Mesadas', alt: 'Mesada de piedra instalada en una cocina' },
+  { id: 2, img: '/img/furniture/melaminaAzul.jpeg', text: 'Muebles', alt: 'Mueble a medida realizado en el taller' },
   { id: 3, img: '/img/Portada-vanitory.jpg', text: 'Vanitorys', alt: 'Vanitory de piedra y mueble a medida' },
 ];
 
-const works = ref<any>([]);
-const furniture = ref<any>([]);
+const works = [
+  { id: 1, titulo: 'Mesadas', ruta: '/countertop', path: '/img/UsWorks/UsWork1.jpeg' },
+  { id: 2, titulo: 'Muebles', ruta: '/furniture', path: '/img/UsWorks/UsWork2.jpeg' },
+  { id: 3, titulo: 'Vanitorys', ruta: '/vanity', path: '/img/UsWorks/UsWork3.jpeg' },
+] as const;
+
+interface MelamineColor {
+  id: number;
+  color: string;
+  path: string | null;
+}
+
+const orderStore = useOrderStore();
+const furniture = ref<MelamineColor[]>([]);
 const displayedFurniture = computed(() =>
-  furniture.value.slice(0, 4).map((item: any) =>
+  furniture.value.slice(0, 4).map(item =>
     item.color?.toLowerCase().includes('negra')
       ? { ...item, color: 'Wengue', path: '/img/furniture/Wengue.png' }
       : item
   )
 );
 
-const isLoading = ref(true);
+const isFurnitureLoading = ref(true);
 const prefersReducedMotion = ref(false);
 const trajectorySection = ref<HTMLElement | null>(null);
 
@@ -298,18 +301,20 @@ function animateMetrics() {
 // LIFECYCLES
 onBeforeMount(async () => {
   try {
-    const responseNT = await axios.get(base + '/nuestrostrabajos');
-    works.value = responseNT.data.data;
     const responseMC = await axios.get(base + '/melaminacolor');
-    furniture.value = responseMC.data.data;
+    furniture.value = responseMC.data.data as MelamineColor[];
   } catch (error) {
-    console.error('Error fetching data:', error);
+    console.error('Error fetching melamine colors:', error);
   } finally {
-    isLoading.value = false;
+    isFurnitureLoading.value = false;
   }
 });
 
 onMounted(() => {
+  void orderStore.fetchColors().catch(error => {
+    console.error('Error prefetching order materials:', error);
+  });
+
   prefersReducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (prefersReducedMotion.value || !('IntersectionObserver' in window)) {

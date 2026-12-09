@@ -23,3 +23,4 @@ uploads/
 
 # Skills o configuraciones de agentes locales
 .agents/skills/design-taste-frontend
+.agents/
