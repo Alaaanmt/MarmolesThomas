@@ -9,52 +9,63 @@
       </router-link>
 
       <nav class="hidden md:flex gap-8 text-white font-semibold uppercase">
-        <a href="/#quienesSomos" @click.prevent="navigateToSection('quienesSomos')" class="h-8 transition-all duration-150 hover:border-b-4 hover:border-white ">Quienes
+        <a href="/#quienesSomos" @click.prevent="navigateToSection('quienesSomos')"
+          class="h-8 transition-all duration-150 hover:border-b-4 hover:border-white ">Quienes
           somos</a>
         <a href="/#nuestrosTrabajos" @click.prevent="navigateToSection('nuestrosTrabajos')"
           class="h-8 transition-all duration-150 hover:border-b-4 hover:border-white ">Nuestros Trabajos</a>
-        <a href="/#colores" @click.prevent="navigateToSection('colores')" class="h-8 transition-all duration-150 hover:border-b-4 hover:border-white ">Colores</a>
-        <a href="/#contacto" @click.prevent="navigateToSection('contacto')" class="h-8 transition-all duration-150 hover:border-b-4 hover:border-white ">Contacto</a>
+        <a href="/#colores" @click.prevent="navigateToSection('colores')"
+          class="h-8 transition-all duration-150 hover:border-b-4 hover:border-white ">Colores</a>
+        <a href="/#contacto" @click.prevent="navigateToSection('contacto')"
+          class="h-8 transition-all duration-150 hover:border-b-4 hover:border-white ">Contacto</a>
       </nav>
 
 
       <div class="flex gap-4 items-center">
 
         <router-link
-          v-if="!($route.path.startsWith('/createOrder/') || $route.path.startsWith('/measures/') || $route.path.startsWith('/abstract/') || $route.path.startsWith('/color/') || ['/buildOrder', '/color', '/measures', '/abstract', '/createOrder',].includes($route.path))"
+          v-if="!($route.path.startsWith('/createOrder/') || $route.path.startsWith('/measures/') || $route.path.startsWith('/abstract/') || $route.path.startsWith('/color/') || ['/buildOrder', '/color', '/measures', '/abstract', '/createOrder'].includes($route.path))"
           to="/createOrder"
-          class="bg-white dark:bg-cyan-700 transition-all hover:bg-gray-300 dark:hover:bg-cyan-600 duration-350 font-semibold text-white px-3 py-2 rounded-lg uppercase cursor-pointer">
-          <p class="text-xs text-cyan-600 dark:text-white  md:text-[14px]">Armar Pedido</p>
+          class="group bg-white dark:bg-cyan-950 transition-colors hover:bg-cyan-600 dark:hover:bg-cyan-950 duration-300 font-semibold px-3 py-2 rounded-lg uppercase cursor-pointer">
+          <p
+            class="text-xs text-cyan-600 dark:text-white md:text-[14px] transition-colors duration-300 group-hover:text-white">
+            Armar Pedido
+          </p>
         </router-link>
         <button @click="burger = !burger" class=" md:hidden cursor-pointer flex items-center">
           <img v-if="!burger" src="/img/hamburger-button.svg" alt="" class="w-6 h-6" />
           <img v-else src="/img/x1.svg" alt="" class="w-6 h-6">
         </button>
         <nav
-          class="text-center bg-gray-300 dark:bg-cyan-700 text-cyan-600 dark:text-white space-y-6 overflow-hidden text-sm px-4 rounded-b-lg font-semibold uppercase fixed top-24 right-0 transition-[height] "
-          :class="burger ? 'h-46 py-4' : 'h-0'">
-          <a href="/#quienesSomos" @click.prevent="navigateToSection('quienesSomos')"
-            class="block hover:text-cyan-500 cursor-pointer dark:hover:text-gray-400 transition-all duration-300">
-            Quienes somos</a>
-          <a href="/#nuestrosTrabajos" @click.prevent="navigateToSection('nuestrosTrabajos')"
-            class="block hover:text-cyan-500 dark:hover:text-gray-400 cursor-pointer transition-all duration-300">
-            Nuestros Trabajos</a>
-          <a href="/#colores" @click.prevent="navigateToSection('colores')"
-            class="block hover:text-cyan-500 dark:hover:text-gray-400 cursor-pointer transition-all duration-300">
-            Colores
-          </a>
-          <a href="/#contacto" @click.prevent="navigateToSection('contacto')"
-            class="block hover:text-cyan-500 dark:hover:text-gray-400  cursor-pointer transition-all duration-300">
-            Contacto
-          </a>
+          class="md:hidden fixed top-24 inset-x-0 z-20 overflow-hidden bg-cyan-950 text-white shadow-xl transition-all duration-300"
+          :class="burger ? 'max-h-72 border-t border-white/15 opacity-100' : 'max-h-0 opacity-0 pointer-events-none'">
+          <div
+            class="flex flex-col divide-y divide-white/10 px-6 text-left text-sm font-semibold uppercase tracking-wider">
+            <a href="/#quienesSomos" @click.prevent="navigateToSection('quienesSomos')"
+              class="py-3.5 transition-colors hover:text-cyan-300">
+              Quienes somos
+            </a>
+            <a href="/#nuestrosTrabajos" @click.prevent="navigateToSection('nuestrosTrabajos')"
+              class="py-3.5 transition-colors hover:text-cyan-300">
+              Nuestros Trabajos
+            </a>
+            <a href="/#colores" @click.prevent="navigateToSection('colores')"
+              class="py-3.5 transition-colors hover:text-cyan-300">
+              Colores
+            </a>
+            <a href="/#contacto" @click.prevent="navigateToSection('contacto')"
+              class="py-3.5 transition-colors hover:text-cyan-300">
+              Contacto
+            </a>
+          </div>
         </nav>
       </div>
 
     </section>
 
-    <div class="flex gap-2 w-fit p-2 dark:bg-gray-600 bg-gray-300 rounded-full fixed bottom-4 right-4 z-50">
+    <div class="flex gap-2 w-fit p-2 dark:bg-cyan-700 bg-gray-300 rounded-full fixed bottom-4 right-4 z-50">
       <div class="w-5">
-        <img :src="darkMode ? '/img/moon.svg' : '/img/moonWhite.svg'" alt="" class="w-full h-full object-cover">
+        <img src='/img/moonWhite.svg' alt="" class="w-full h-full object-cover">
       </div>
       <label class="relative inline-flex items-center cursor-pointer">
         <input type="checkbox" class="toggle" :checked="darkMode" @change="dark()" />

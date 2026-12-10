@@ -4,9 +4,9 @@
     <div class="swiper mesadas">
       <div class="swiper-wrapper">
         <div v-for="item in imagesCarrousel" :key="item.id" class="swiper-slide w-full">
-          <div class="grid h-full grid-cols-1 bg-cyan-800 text-white md:grid-cols-[0.8fr_1.2fr]">
-            <div class="flex min-h-28 items-center justify-center px-6 py-7 text-center md:min-h-0 md:px-10 lg:px-16">
-              <h2 class="text-3xl font-semibold uppercase leading-tight sm:text-4xl md:text-5xl lg:text-6xl">
+          <div class="grid h-full grid-cols-1 border-t border-white/10 bg-cyan-950 text-white md:grid-cols-[0.8fr_1.2fr]">
+            <div class="flex min-h-24 items-center justify-center px-6 py-5 text-center md:min-h-0 md:px-10 md:py-7 lg:px-16">
+              <h2 class="text-2xl font-semibold uppercase leading-tight tracking-wide sm:text-4xl md:text-5xl lg:text-6xl">
                 {{ item.text }}
               </h2>
             </div>
