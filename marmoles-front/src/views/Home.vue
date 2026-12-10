@@ -186,15 +186,9 @@
         </RouterLink>
       </div>
       <div class="grid grid-cols-2 gap-4 sm:gap-6 lg:col-span-8">
-        <template v-if="isFurnitureLoading">
-          <div v-for="n in 4" :key="n" class="space-y-3">
-            <div class="skeleton aspect-[4/3] w-full"></div>
-            <div class="skeleton h-5 w-2/3"></div>
-          </div>
-        </template>
-        <div v-for="item in displayedFurniture" v-else :key="item.id" class="group">
+        <div v-for="item in melamineColors" :key="item.id" class="group">
           <div class="aspect-[4/3] overflow-hidden bg-gray-200 dark:bg-neutral-700">
-            <img :src="item.path ?? '/img/logo.png'" :alt="item.color" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+            <img :src="item.path" :alt="item.color" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
           </div>
           <p class="pt-3 text-base font-semibold transition-colors group-hover:text-cyan-700 dark:group-hover:text-cyan-400 md:text-lg">
             {{ item.color }}
@@ -207,16 +201,9 @@
 
 <script setup lang="ts">
 // VUE
-import { computed, onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useOrderStore } from '@/stores/Order';
-
-// AXIOS
-import axios from 'axios';
-
-// BaseUrl
-import { baseUrl } from '@/utilities';
-const base = baseUrl;
 
 // SWIPER
 import Swiper from 'swiper';
@@ -244,20 +231,17 @@ const works = [
 interface MelamineColor {
   id: number;
   color: string;
-  path: string | null;
+  path: string;
 }
 
-const orderStore = useOrderStore();
-const furniture = ref<MelamineColor[]>([]);
-const displayedFurniture = computed(() =>
-  furniture.value.slice(0, 4).map(item =>
-    item.color?.toLowerCase().includes('negra')
-      ? { ...item, color: 'Wengue', path: '/img/furniture/Wengue.png' }
-      : item
-  )
-);
+const melamineColors: MelamineColor[] = [
+  { id: 1, color: 'Blanco', path: '/img/furniture/melaminaBlanca.jpg' },
+  { id: 2, color: 'Wengue', path: '/img/furniture/melaminaWengue.jpg' },
+  { id: 3, color: 'Gris veteado oscuro', path: '/img/furniture/melaminaGrisVeteadoOscuro.jpg' },
+  { id: 4, color: 'Cerezo', path: '/img/furniture/melaminaCerezo.jpg' },
+];
 
-const isFurnitureLoading = ref(true);
+const orderStore = useOrderStore();
 const prefersReducedMotion = ref(false);
 const trajectorySection = ref<HTMLElement | null>(null);
 
@@ -299,17 +283,6 @@ function animateMetrics() {
 }
 
 // LIFECYCLES
-onBeforeMount(async () => {
-  try {
-    const responseMC = await axios.get(base + '/melaminacolor');
-    furniture.value = responseMC.data.data as MelamineColor[];
-  } catch (error) {
-    console.error('Error fetching melamine colors:', error);
-  } finally {
-    isFurnitureLoading.value = false;
-  }
-});
-
 onMounted(() => {
   void orderStore.fetchColors().catch(error => {
     console.error('Error prefetching order materials:', error);

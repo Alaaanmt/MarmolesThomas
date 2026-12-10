@@ -10,3 +10,5 @@ build/
 marmoles-back/
 .neon
 .env.local
+
+/AGENTS.md

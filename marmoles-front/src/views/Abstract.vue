@@ -68,7 +68,7 @@
 
         <button
           type="button"
-          class="flex w-full items-center justify-center gap-2 bg-green-500 px-4 py-3 font-semibold text-white transition-colors hover:bg-green-600"
+          class="cursor-pointer flex w-full items-center justify-center gap-2 bg-green-500 px-4 py-3 font-semibold text-white transition-colors hover:bg-green-600"
           @click="sendWhatsApp"
         >
           <img src="/img/whatsapp.png" alt="" class="h-6 w-6 object-contain">
@@ -80,7 +80,7 @@
     <div class="mt-8 flex justify-center">
       <button
         type="button"
-        class="px-5 py-2 text-sm font-semibold hover:text-cyan-700 dark:hover:text-cyan-400"
+        class="cursor-pointer px-5 py-2 text-sm font-semibold hover:text-cyan-700 dark:hover:text-cyan-400"
         @click="goBack"
       >
         Volver

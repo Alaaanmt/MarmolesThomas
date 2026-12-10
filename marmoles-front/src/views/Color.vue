@@ -64,7 +64,7 @@
             :key="group.key"
             type="button"
             class="min-w-[7.5rem] flex-1 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-semibold transition-colors sm:text-base"
-            :class="activeStoneCategory === group.key ? 'border-cyan-700 text-cyan-700 dark:border-cyan-400 dark:text-cyan-300' : 'border-transparent text-gray-500 hover:text-cyan-700 dark:text-gray-400 dark:hover:text-cyan-300'"
+            :class="activeStoneCategory === group.key ? 'border-cyan-700 text-cyan-700 dark:border-cyan-400 dark:text-cyan-300 hover:cursor-pointer' : 'hover:cursor-pointer border-transparent text-gray-500 hover:text-cyan-700 dark:text-gray-400 dark:hover:text-cyan-300'"
             :aria-pressed="activeStoneCategory === group.key"
             @click="activeStoneCategory = group.key"
           >
@@ -91,7 +91,7 @@
         <div class="mb-4">
           <h2 class="text-xl font-semibold">Melamina para el mueble</h2>
           <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {{ melamineSelectionNote }}
+            {{ melamineSelectionNote }} 
           </p>
         </div>
 
@@ -114,7 +114,7 @@
     <div class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
       <button
         type="button"
-        class="border-2 px-5 py-2 font-semibold transition-colors"
+        class="border-2 px-5 py-2 font-semibold transition-colors cursor-pointer"
         :class="canContinue ? 'border-cyan-700 text-cyan-700 hover:bg-cyan-700 hover:text-white dark:border-cyan-400 dark:text-cyan-300 dark:hover:bg-cyan-700 dark:hover:text-white' : 'cursor-not-allowed border-gray-300 text-gray-400'"
         :disabled="!canContinue"
         @click="continueToSummary"
@@ -124,7 +124,7 @@
 
       <button
         type="button"
-        class="px-5 py-2 text-sm font-semibold hover:text-cyan-700 dark:hover:text-cyan-400"
+        class="cursor-pointer px-5 py-2 text-sm font-semibold hover:text-cyan-700 dark:hover:text-cyan-400"
         @click="goBack"
       >
         Volver
