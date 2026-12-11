@@ -2,37 +2,34 @@
   <section class="bg-gray-100 dark:bg-neutral-800 dark:text-white transition-all duration-300">
     <!--Header-->
     <section id="site-navbar" v-if="!['/login', '/register', '/activation', '/password'].includes($route.path)"
-      class="w-full h-24 flex items-center justify-between p-4 text-white fixed z-30 bg-cyan-800">
+      class="w-full h-24 flex items-center justify-between gap-3 px-4 text-white fixed z-30 bg-cyan-800">
 
-      <router-link to="/" class="h-16 lg:h-24" @click.prevent="handleLogoClick">
-        <img src="/img/logoSinFondo.png" alt="" class="w-full h-full object-cover">
+      <router-link to="/" class="flex items-center shrink-0 h-16 lg:h-24" @click.prevent="handleLogoClick">
+        <img src="/img/logoSinFondo.png" alt="Mármoles Thomas" class="h-full w-auto object-contain">
       </router-link>
 
-      <nav class="hidden md:flex gap-8 text-white font-semibold uppercase">
+      <nav
+        class="hidden md:flex items-center gap-4 lg:gap-8 text-xs lg:text-base text-white font-semibold uppercase whitespace-nowrap">
         <a href="/#quienesSomos" @click.prevent="navigateToSection('quienesSomos')"
-          class="h-8 transition-all duration-150 hover:border-b-4 hover:border-white ">Quienes
-          somos</a>
+          class="py-1 transition-all duration-150 hover:border-b-4 hover:border-white">Quienes somos</a>
         <a href="/#nuestrosTrabajos" @click.prevent="navigateToSection('nuestrosTrabajos')"
-          class="h-8 transition-all duration-150 hover:border-b-4 hover:border-white ">Nuestros Trabajos</a>
+          class="py-1 transition-all duration-150 hover:border-b-4 hover:border-white">Nuestros Trabajos</a>
         <a href="/#colores" @click.prevent="navigateToSection('colores')"
-          class="h-8 transition-all duration-150 hover:border-b-4 hover:border-white ">Colores</a>
+          class="py-1 transition-all duration-150 hover:border-b-4 hover:border-white">Colores</a>
         <a href="/#contacto" @click.prevent="navigateToSection('contacto')"
-          class="h-8 transition-all duration-150 hover:border-b-4 hover:border-white ">Contacto</a>
+          class="py-1 transition-all duration-150 hover:border-b-4 hover:border-white">Contacto</a>
       </nav>
 
-
-      <div class="flex gap-4 items-center">
+      <div class="shrink-0 flex gap-4 items-center">
 
         <router-link
           v-if="!($route.path.startsWith('/createOrder/') || $route.path.startsWith('/measures/') || $route.path.startsWith('/abstract/') || $route.path.startsWith('/color/') || ['/buildOrder', '/color', '/measures', '/abstract', '/createOrder'].includes($route.path))"
           to="/createOrder"
-          class="group bg-white dark:bg-cyan-950 transition-colors hover:bg-cyan-600 dark:hover:bg-cyan-950 duration-300 font-semibold px-3 py-2 rounded-lg uppercase cursor-pointer">
-          <p
-            class="text-xs text-cyan-600 dark:text-white md:text-[14px] transition-colors duration-300 group-hover:text-white">
-            Armar Pedido
-          </p>
+          class="whitespace-nowrap bg-white text-cyan-600 hover:bg-cyan-600 hover:text-white dark:bg-cyan-950 dark:text-white dark:hover:bg-cyan-900 transition-colors duration-300 font-semibold text-xs lg:text-[14px] px-3 py-2 rounded-lg uppercase cursor-pointer">
+          Armar Pedido
         </router-link>
-        <button @click="burger = !burger" class=" md:hidden cursor-pointer flex items-center">
+
+        <button @click="burger = !burger" class="md:hidden cursor-pointer flex items-center">
           <img v-if="!burger" src="/img/hamburger-button.svg" alt="" class="w-6 h-6" />
           <img v-else src="/img/x1.svg" alt="" class="w-6 h-6">
         </button>

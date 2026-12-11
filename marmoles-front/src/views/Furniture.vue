@@ -4,7 +4,7 @@
         <div class="relative pt-24 flex justify-center">
             <div class="w-full h-96 md:h-110 lg:h-120">
                 <video class="absolute inset-0 z-10 h-full w-full object-cover " :autoplay="true" muted loop playsinline
-                    preload="metadata" poster="/img/image.jpg" aria-hidden="true">
+                    preload="metadata" aria-hidden="true">
                     <source src="/video/videoFurniture.mp4" type="video/mp4">
                 </video>
             </div>
