@@ -6,6 +6,7 @@ import { subirImagenDT } from './uploadImagesDT';
 import { actualizarDetalleTrabajo, eliminarDetalleTrabajo } from './detallesTrabajosCrud';
 import { actualizarMaterial, crearMaterial, eliminarMaterial } from './materiales';
 import { requireAdminApiKey } from '../middleware/adminAuth';
+import { crearResena, moderarResena, resenasAprobadas, resenasPendientes } from './resenas';
 
 const router = Router()
 
@@ -53,5 +54,10 @@ router.delete('/melaminadetalles/:id', requireAdminApiKey, eliminarMaterial('mel
 router.post('/uploadDetallesTrabajos', requireAdminApiKey, subirImagenDT)
 router.put('/detallestrabajos/:id', requireAdminApiKey, actualizarDetalleTrabajo)
 router.delete('/detallestrabajos/:id', requireAdminApiKey, eliminarDetalleTrabajo)
+
+router.post('/api/resenas', crearResena)
+router.get('/api/resenas', resenasAprobadas)
+router.get('/api/resenas/pendientes', requireAdminApiKey, resenasPendientes)
+router.post('/api/resenas/:id/moderar', requireAdminApiKey, moderarResena)
 
 export default router

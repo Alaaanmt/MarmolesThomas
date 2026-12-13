@@ -48,3 +48,14 @@ Ejemplo de alta de un color en Postman:
 - Método `POST`, URL `https://<api>/marmoldetalles`
 - Header `Authorization: Bearer <ADMIN_API_KEY>`
 - Body `form-data`: `color` (Text), `detalle` (Text), `image` (File)
+
+## Reseñas
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| `POST` | `/api/resenas` | Público | Crea una reseña pendiente de aprobación. Acepta `nombre`, `estrellas` (1-5), `trabajos` (opcional), `comentario` (opcional) y `website` (honeypot). |
+| `GET` | `/api/resenas` | Público | Devuelve reseñas aprobadas, el promedio de estrellas redondeado a un decimal (`promedioEstrellas`) y la cantidad (`cantidad`). |
+| `GET` | `/api/resenas/pendientes` | Administrador | Lista las reseñas pendientes. |
+| `POST` | `/api/resenas/:id/moderar` | Administrador | Recibe `accion: "aprobar"` o `accion: "rechazar"` para moderar una reseña. |
+
+Las rutas de administrador requieren `Authorization: Bearer <ADMIN_API_KEY>`.
