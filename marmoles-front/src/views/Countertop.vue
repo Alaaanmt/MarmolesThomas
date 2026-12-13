@@ -55,7 +55,7 @@
     </section>
 
     <!--Boton-->
-    <div class="flex pt-6 gap-1 justify-center items-center cursor-pointer" @click="goBack()">
+    <div class="flex pt-6 pb-10 gap-1 justify-center items-center cursor-pointer" @click="goBack()">
         <div class="w-4 h-4">
             <img src="/img/arrow-left.svg" alt="" class="w-full h-full object-cover dark:invert">
         </div>
