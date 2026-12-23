@@ -21,11 +21,15 @@
   </section>
 
   <!--Separador-->
-  <div class="py-10 bg-[url('/img/quartz/calacattaGold.jpg')] bg-cover bg-center dark:bg-none dark:bg-neutral-800">
-    <div id="quienesSomos" class="arreglo-scroll   dark:border-gray-600"></div>
+  <div class="relative isolate bg-[url('/img/quartz/calacattaGold.jpg')] bg-cover bg-center py-10 dark:bg-neutral-800">
+    <div aria-hidden="true"
+      class="theme-transition-overlay pointer-events-none absolute inset-0 z-0 bg-neutral-800 opacity-0 dark:opacity-100">
+    </div>
+    <div id="quienesSomos" class="arreglo-scroll relative z-10 dark:border-gray-600"></div>
 
-    <section class="px-6 py-10 md:px-12 md:py-16 lg:px-24" data-aos="fade-up" data-aos-duration="1500">
-      <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-20">
+    <section class="relative z-10 px-6 py-10 md:px-12 md:py-16 lg:px-24">
+      <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-20"
+        data-aos="fade-up" data-aos-duration="1500">
         <div class="space-y-6 text-center md:text-left">
           <div class="space-y-3">
             <h2 class="text-3xl font-semibold leading-tight md:text-4xl lg:text-5xl">
@@ -50,9 +54,9 @@
   </div>
 
   <!--NuestrosTrabajos-->
-  <section id="nuestrosTrabajos" class="arreglo-scroll px-6 py-10 dark:bg-neutral-800 md:px-12 md:py-16 lg:px-24"
-    data-aos="fade-up" data-aos-duration="1000">
-    <div class="mx-auto max-w-6xl">
+  <section id="nuestrosTrabajos"
+    class="arreglo-scroll px-6 py-10 dark:bg-neutral-800 md:px-12 md:py-16 lg:px-24">
+    <div class="mx-auto max-w-6xl" data-aos="fade-up" data-aos-duration="1000">
       <div class="mb-10 md:mb-12">
         <div>
           <span class="mb-4 hidden h-1 w-12 bg-cyan-400 dark:block" aria-hidden="true"></span>
@@ -84,8 +88,11 @@
 
   <!--NuestrosServicios-->
   <section id="servicios" aria-labelledby="servicios-title"
-    class="arreglo-scroll bg-[url('/img/quartz/calacattaGold.jpg')] bg-cover bg-center px-4 py-16 dark:bg-none dark:bg-neutral-800 sm:px-6 md:px-12 md:py-16 lg:px-24">
-    <div class="mx-auto max-w-7xl">
+    class="relative isolate arreglo-scroll bg-[url('/img/quartz/calacattaGold.jpg')] bg-cover bg-center px-4 py-16 dark:bg-neutral-800 sm:px-6 md:px-12 md:py-16 lg:px-24">
+    <div aria-hidden="true"
+      class="theme-transition-overlay pointer-events-none absolute inset-0 z-0 bg-neutral-800 opacity-0 dark:opacity-100">
+    </div>
+    <div class="relative z-10 mx-auto max-w-7xl" data-aos="fade-up" data-aos-duration="1000">
       <header class="mx-auto mb-10 max-w-3xl text-center md:mb-1">
         <span class="mx-auto mb-5 block h-1 w-16 bg-cyan-600 dark:bg-cyan-400" aria-hidden="true"></span>
         <h2 id="servicios-title" class="text-3xl font-semibold leading-tight md:text-4xl">
@@ -102,7 +109,7 @@
             <article v-for="(service, index) in carouselServices" :key="`${service.title}-${index}`"
               class="swiper-slide relative h-auto">
               <div
-                class="grid h-auto min-h-[23rem] grid-cols-1 overflow-hidden rounded-2xl bg-white shadow-lg transition-shadow duration-300 motion-reduce:transition-none  sm:h-[23rem] sm:grid-cols-[0.95fr_1.05fr] md:h-[25rem]"
+                class="grid h-auto min-h-[23rem] grid-cols-1 overflow-hidden rounded-2xl bg-white dark:bg-gray-200 shadow-lg transition-shadow duration-300 motion-reduce:transition-none  sm:h-[23rem] sm:grid-cols-[0.95fr_1.05fr] md:h-[25rem]"
                 :class="activeServiceIndex === index % services.length ? 'shadow-2xl' : ''">
                 <div class="h-48 w-full sm:h-full sm:[clip-path:polygon(0_0,100%_0,74%_100%,0_100%)]">
                   <img v-if="loadedServiceImages.has(index % services.length)" :src="service.image" :alt="service.alt"
@@ -269,7 +276,7 @@
           Explorar melaminas <span aria-hidden="true">→</span>
         </RouterLink>
       </div>
-      <div class="grid grid-cols-2 gap-4 sm:gap-6 lg:col-span-8">
+      <div class="grid grid-cols-2 gap-4 sm:gap-6 lg:col-span-8" data-aos="fade-left" data-aos-duration="2000">
         <div v-for="item in melamineColors" :key="item.id" class="group">
           <div class="aspect-[4/3] overflow-hidden bg-gray-200 dark:bg-neutral-700">
             <img :src="item.path" :alt="item.color"
@@ -286,8 +293,11 @@
 
   <!--Reseñas-->
   <section id="resenas" aria-labelledby="resenas-title"
-    class="arreglo-scroll bg-[url('/img/quartz/calacattaGold.jpg')] bg-cover bg-center px-6 py-16 dark:bg-none dark:bg-neutral-800 md:px-12 md:py-24 lg:px-24">
-    <div class="mx-auto max-w-6xl">
+    class="relative isolate arreglo-scroll bg-[url('/img/quartz/calacattaGold.jpg')] bg-cover bg-center px-6 py-16 dark:bg-neutral-800 md:px-12 md:py-24 lg:px-24">
+    <div aria-hidden="true"
+      class="theme-transition-overlay pointer-events-none absolute inset-0 z-0 bg-neutral-800 opacity-0 dark:opacity-100">
+    </div>
+    <div class="relative z-10 mx-auto max-w-6xl" data-aos="fade-up" data-aos-duration="1000">
       <div class="mb-10 max-w-3xl md:mb-14">
         <span class="mb-4 hidden h-1 w-12 bg-cyan-400 dark:block" aria-hidden="true"></span>
         <h2 id="resenas-title" class="text-3xl font-semibold leading-tight md:text-4xl">
@@ -325,12 +335,12 @@
       </div>
       <div v-else>
         <div ref="reviewsSwiperElement" class="swiper reviews-swiper" aria-label="Opiniones de nuestros clientes">
-          <div class="swiper-wrapper">
-            <article v-for="review in reviews" :key="review.id" class="swiper-slide">
+          <div class="swiper-wrapper items-stretch">
+            <article v-for="review in reviews" :key="review.id" class="swiper-slide h-auto">
               <div
-                class="flex h-full min-h-64 flex-col justify-between gap-8 rounded-2xl bg-white p-6 dark:bg-neutral-800 md:min-h-72 md:p-8">
+                class="flex h-[26rem] flex-col justify-between gap-8 rounded-2xl bg-white dark:bg-gray-200 p-6 md:h-[28rem] md:p-8">
                 <div>
-                  <p class="mb-5 flex gap-1 text-cyan-800 dark:text-cyan-300" role="img"
+                  <p class="mb-5 flex gap-1 text-cyan-800 " role="img"
                     :aria-label="`${review.estrellas} de 5 estrellas`">
                     <svg v-for="star in 5" :key="star" class="h-7 w-7 md:h-8 md:w-8"
                       :class="star <= review.estrellas ? 'fill-current' : 'fill-none stroke-current'"
@@ -338,14 +348,14 @@
                       <path d="m12 2.4 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4Z" />
                     </svg>
                   </p>
-                  <blockquote class="text-xl leading-relaxed text-gray-900 dark:text-gray-100 md:text-2xl">
+                  <blockquote class="line-clamp-5 text-xl leading-relaxed text-gray-900 md:text-2xl">
                     {{ review.comentario || 'Dejó su calificación y quiso compartirla con nosotros.' }}
                   </blockquote>
-                  <p v-if="review.trabajos.length > 0" class="mt-4 text-gray-700 dark:text-white">
+                  <p v-if="review.trabajos.length > 0" class="mt-4 line-clamp-2 text-gray-700">
                     Trabajo: {{ review.trabajos.join(' · ') }}
                   </p>
                 </div>
-                <p class="shrink-0 text-lg font-semibold text-gray-900 dark:text-gray-100">
+                <p class="shrink-0 text-lg font-semibold text-gray-900 ">
                   {{ review.nombre }}
                 </p>
               </div>
@@ -353,22 +363,7 @@
           </div>
         </div>
 
-        <div v-if="reviews.length > 1" class="mt-8 flex items-center justify-between gap-4">
-          <button ref="reviewsPreviousButton" type="button" aria-label="Ver opinión anterior"
-            class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-cyan-700 text-2xl text-white transition-colors hover:bg-cyan-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-700">
-            <span aria-hidden="true">←</span>
-          </button>
-          <button v-if="!prefersReducedMotion" type="button"
-            class="text-sm font-semibold text-cyan-800 underline underline-offset-4 transition-colors hover:text-cyan-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-700 dark:text-cyan-300"
-            :aria-label="reviewsAutoplayPaused ? 'Reanudar avance automático' : 'Pausar avance automático'"
-            @click="toggleReviewsAutoplay">
-            {{ reviewsAutoplayPaused ? 'Reanudar' : 'Pausar' }}
-          </button>
-          <button ref="reviewsNextButton" type="button" aria-label="Ver opinión siguiente"
-            class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-cyan-700 text-2xl text-white transition-colors hover:bg-cyan-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cyan-700">
-            <span aria-hidden="true">→</span>
-          </button>
-        </div>
+  
       </div>
 
       <div class="mt-16 bg-cyan-950 px-6 py-8 text-white md:mt-20 md:px-12 md:py-12">
@@ -621,7 +616,7 @@ async function loadReviews() {
   reviewsSwiper = undefined;
 
   try {
-    const response = await axios.get<ReviewsResponse>(`${baseUrl}/api/resenas`);
+    const response = await axios.get<ReviewsResponse>(`${baseUrl}/resenas`);
     reviews.value = response.data.data;
     averageRating.value = response.data.promedioEstrellas;
     reviewCount.value = response.data.cantidad;
@@ -690,7 +685,7 @@ async function submitReview() {
   isSubmittingReview.value = true;
 
   try {
-    await axios.post(`${baseUrl}/api/resenas`, {
+    await axios.post(`${baseUrl}/resenas`, {
       nombre: reviewForm.value.nombre.trim(),
       estrellas: reviewForm.value.estrellas,
       trabajos: reviewForm.value.trabajos,

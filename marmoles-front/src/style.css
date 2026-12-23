@@ -8,6 +8,9 @@ div {
     transition-duration: 300ms;
     transition-timing-function: ease;
 }
+.theme-transition-overlay {
+    transition: opacity 300ms ease;
+}
 html {
     scroll-behavior: auto;
     font-family: 'Montserrat';
@@ -62,6 +65,10 @@ body,
     .home-scroll-fade {
         transition-duration: 1ms;
         animation-duration: 1ms;
+    }
+
+    .theme-transition-overlay {
+        transition-duration: 1ms;
     }
 
     [data-aos] {
