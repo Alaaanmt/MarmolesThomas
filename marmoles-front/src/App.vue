@@ -2,18 +2,20 @@
   <section class="bg-gray-100 dark:bg-neutral-800 dark:text-white transition-colors duration-300">
     <!--Header-->
     <header id="site-navbar"
-      class="sticky top-0 -mb-24 inset-x-0 z-30 flex h-24 w-full transform-gpu items-center justify-between gap-3 bg-cyan-800 px-4 text-white">
+      class="sticky top-0 -mb-24 inset-x-0 z-30 flex h-24 w-full transform-gpu items-center justify-between gap-3 bg-cyan-800 px-4 text-white transition-[opacity,transform] duration-300 ease-out">
 
       <router-link to="/" class="flex items-center shrink-0 h-16 lg:h-24" @click.prevent="handleLogoClick">
         <img src="/img/logoSinFondo.png" alt="Mármoles Thomas" class="h-full w-auto object-contain">
       </router-link>
 
       <nav
-        class="hidden md:flex items-center gap-4 lg:gap-8 text-sm lg:text-base text-white font-semibold uppercase whitespace-nowrap">
+        class="hidden lg:flex items-center gap-6 xl:gap-8 text-sm xl:text-base text-white font-semibold uppercase whitespace-nowrap">
         <a href="/#quienesSomos" @click.prevent="navigateToSection('quienesSomos')"
           class="py-1 transition-all duration-150 hover:border-b-4 hover:border-white">Quienes somos</a>
         <a href="/#nuestrosTrabajos" @click.prevent="navigateToSection('nuestrosTrabajos')"
           class="py-1 transition-all duration-150 hover:border-b-4 hover:border-white">Nuestros Trabajos</a>
+        <a href="/#servicios" @click.prevent="navigateToSection('servicios')"
+          class="py-1 transition-all duration-150 hover:border-b-4 hover:border-white">Servicios</a>
         <a href="/#colores" @click.prevent="navigateToSection('colores')"
           class="py-1 transition-all duration-150 hover:border-b-4 hover:border-white">Colores</a>
         <a href="/#contacto" @click.prevent="navigateToSection('contacto')"
@@ -28,16 +30,16 @@
           Armar Pedido
         </router-link>
 
-        <button @click="burger = !burger" aria-label="Abrir menú" class="md:hidden cursor-pointer flex items-center">
+        <button @click="burger = !burger" aria-label="Abrir menú" class="lg:hidden cursor-pointer flex items-center">
           <img v-if="!burger" src="/img/hamburger-button.svg" alt="" class="w-6 h-6" />
           <img v-else src="/img/x1.svg" alt="" class="w-6 h-6">
         </button>
       </div>
     </header>
 
-    <!--Menú desplegable Mobile-->
+    <!--Menú desplegable Mobile y Tablet-->
     <nav
-      class="md:hidden fixed top-24 inset-x-0 z-20 overflow-hidden bg-cyan-950 text-white shadow-xl transition-all duration-300"
+      class="lg:hidden fixed top-24 inset-x-0 z-20 overflow-hidden bg-cyan-950 text-white shadow-xl transition-all duration-300"
       :class="burger ? 'max-h-72 opacity-100' : 'max-h-0 opacity-0 pointer-events-none'">
       <div class="flex flex-col px-6 text-left text-sm font-semibold uppercase tracking-wider">
         <a href="/#quienesSomos" @click.prevent="navigateToSection('quienesSomos')"
@@ -47,6 +49,10 @@
         <a href="/#nuestrosTrabajos" @click.prevent="navigateToSection('nuestrosTrabajos')"
           class="py-3.5 transition-colors hover:text-cyan-300">
           Nuestros Trabajos
+        </a>
+        <a href="/#servicios" @click.prevent="navigateToSection('servicios')"
+          class="py-3.5 transition-colors hover:text-cyan-300">
+          Servicios
         </a>
         <a href="/#colores" @click.prevent="navigateToSection('colores')"
           class="py-3.5 transition-colors hover:text-cyan-300">
@@ -112,7 +118,9 @@
 // VUE
 import { computed, ref } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
-import { useHomeNavigation, type HomeSection } from '@/composables/useHomeNavigation';
+import { useHomeNavigation, type HomeSection as BaseHomeSection } from '@/composables/useHomeNavigation';
+
+type HomeSection = BaseHomeSection | 'servicios';
 
 //DATA
 const darkMode = ref(localStorage.getItem('theme') === 'dark');
@@ -178,6 +186,13 @@ function mandarMensaje(): string {
 
 async function navigateToSection(id: HomeSection) {
   burger.value = false;
+  if (id === 'servicios') {
+    if (route.path !== '/') {
+      await router.push('/');
+    }
+    document.getElementById('servicios')?.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
   await navigateToHomeSection(id);
 }
 
@@ -198,3 +213,23 @@ function handleLogoClick() {
 }
 
 </script>
+
+
+<style>
+
+body.gallery-open #site-navbar {
+  opacity: 0;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+
+body.gallery-open #contacto {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}
+
+#contacto {
+  transition: opacity 0.35s ease-out, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+</style>

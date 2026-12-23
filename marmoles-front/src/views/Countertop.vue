@@ -29,30 +29,7 @@
         </div>
     </section>
     <!--Trabajos-->
-    <section class="pt-24 lg:px-48 md:px-24 px-8">
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <template v-if="isLoading">
-                <div v-for="n in 6" :key="n" class="w-full">
-                    <div class="skeleton w-full aspect-square"></div>
-                    <div class="skeleton h-4 w-2/3 mx-auto mt-4 mb-4"></div>
-                </div>
-            </template>
-            <template v-else>
-                <div class="w-full h-full" v-for="item in detailsWorks" :key="item.id">
-                    <div
-                        class="relative aspect-square w-full overflow-hidden rounded-md bg-gray-200 dark:bg-neutral-700">
-                        <div v-if="!loadedImageIds.has(item.id)" class="skeleton absolute inset-0" aria-hidden="true">
-                        </div>
-                        <img :src="item.path ?? '/img/logo.png'" :alt="item.titulo"
-                            class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
-                            :class="loadedImageIds.has(item.id) ? 'opacity-100' : 'opacity-0'" loading="lazy"
-                            decoding="async" @load="revealImage(item.id, $event)">
-                    </div>
-                    <p class="text-sm font-bold text-center text-gray-800 dark:text-gray-200 mb-4">{{ item.titulo }}</p>
-                </div>
-            </template>
-        </div>
-    </section>
+    <WorksGallery :items="detailsWorks" :loading="isLoading" />
 
     <!--Boton-->
     <div class="flex pt-6 pb-10 gap-1 justify-center items-center cursor-pointer" @click="goBack()">
@@ -67,6 +44,7 @@
 // VUE
 import { onBeforeMount, ref } from 'vue';
 import { useHomeNavigation } from '@/composables/useHomeNavigation';
+import WorksGallery from '@/components/WorksGallery.vue';
 //AXIOS
 import axios from 'axios';
 
@@ -81,22 +59,9 @@ interface WorkImage {
 }
 
 const detailsWorks = ref<WorkImage[]>([]);
-const loadedImageIds = ref(new Set<number>());
 const { navigateToHomeSection } = useHomeNavigation();
 const isLoading = ref(true);
 const base = baseUrl
-
-async function revealImage(itemId: number, event: Event) {
-    const image = event.currentTarget;
-    if (!(image instanceof HTMLImageElement)) return;
-
-    try {
-        await image.decode();
-        loadedImageIds.value.add(itemId);
-    } catch (error) {
-        console.error(`Error decoding work image ${itemId}:`, error);
-    }
-}
 
 function goBack() {
     void navigateToHomeSection('nuestrosTrabajos');

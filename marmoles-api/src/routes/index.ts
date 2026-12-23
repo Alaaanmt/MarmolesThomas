@@ -55,9 +55,9 @@ router.post('/uploadDetallesTrabajos', requireAdminApiKey, subirImagenDT)
 router.put('/detallestrabajos/:id', requireAdminApiKey, actualizarDetalleTrabajo)
 router.delete('/detallestrabajos/:id', requireAdminApiKey, eliminarDetalleTrabajo)
 
-router.post('/api/resenas', crearResena)
-router.get('/api/resenas', resenasAprobadas)
-router.get('/api/resenas/pendientes', requireAdminApiKey, resenasPendientes)
-router.post('/api/resenas/:id/moderar', requireAdminApiKey, moderarResena)
+router.post('/resenas', crearResena)
+router.get('/resenas', resenasAprobadas)
+router.get('/resenas/pendientes', requireAdminApiKey, resenasPendientes)
+router.post('/resenas/:id/moderar', requireAdminApiKey, moderarResena)
 
 export default router
