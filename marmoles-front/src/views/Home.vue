@@ -109,7 +109,7 @@
             <article v-for="(service, index) in carouselServices" :key="`${service.title}-${index}`"
               class="swiper-slide relative h-auto">
               <div
-                class="grid h-auto min-h-[23rem] grid-cols-1 overflow-hidden rounded-2xl bg-white dark:bg-gray-200 shadow-lg transition-shadow duration-300 motion-reduce:transition-none  sm:h-[23rem] sm:grid-cols-[0.95fr_1.05fr] md:h-[25rem]"
+                class="rounded-2xl grid h-auto min-h-[23rem] grid-cols-1 overflow-hidden bg-white dark:bg-gray-200 shadow-lg transition-shadow duration-300 motion-reduce:transition-none  sm:h-[23rem] sm:grid-cols-[0.95fr_1.05fr] md:h-[25rem]"
                 :class="activeServiceIndex === index % services.length ? 'shadow-2xl' : ''">
                 <div class="h-48 w-full sm:h-full sm:[clip-path:polygon(0_0,100%_0,74%_100%,0_100%)]">
                   <img v-if="loadedServiceImages.has(index % services.length)" :src="service.image" :alt="service.alt"
@@ -513,7 +513,7 @@ const services: Service[] = [
   {
     title: 'Envío e instalación en AMBA',
     description: 'Traslado seguro e instalación profesional en San Justo, Zona Oeste y todo el Área Metropolitana de Buenos Aires.',
-    image: '/img/UsServices/Envio.jpeg',
+    image: '/img/UsServices/Suran.png',
     alt: 'Instalación profesional de una mesada de piedra en una cocina',
   },
   {
