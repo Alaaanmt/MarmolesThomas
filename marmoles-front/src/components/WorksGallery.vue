@@ -69,6 +69,7 @@
       <div
         class="pointer-events-none fixed inset-x-0 top-5 z-40 flex justify-center px-16 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none"
         :class="detailsVisible ? 'translate-x-0 opacity-100' : '-translate-x-24 opacity-0'"
+        :style="titlePositionStyle"
       >
         <h2
           id="works-gallery-title"
@@ -92,9 +93,10 @@
         ref="thumbnailsBar"
         class="fixed inset-x-0 bottom-5 z-30 flex justify-center px-4 transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none"
         :class="detailsVisible ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-24 opacity-0'"
+        :style="thumbnailsPositionStyle"
       >
         <div
-          class="flex max-w-full gap-2.5 overflow-x-auto rounded-xl bg-neutral-900/75 p-2 shadow-xl backdrop-blur-sm"
+          class="no-scrollbar flex max-w-full touch-pan-x gap-2.5 overflow-x-auto rounded-xl bg-neutral-900/75 p-2 shadow-xl backdrop-blur-sm"
           aria-label="Otros trabajos"
         >
           <button
@@ -169,6 +171,8 @@ const loadedImageIds = ref(new Set<number>());
 const selectedIndex = ref<number | null>(null);
 const originIndex = ref<number | null>(null);
 const overlayRect = ref<ImageRect | null>(null);
+const targetRect = ref<ImageRect | null>(null);
+const isCompactViewport = ref(false);
 const backdropVisible = ref(false);
 const detailsVisible = ref(false);
 const isClosing = ref(false);
@@ -191,6 +195,22 @@ const overlayImageStyle = computed<CSSProperties>(() => {
   };
 });
 
+const titlePositionStyle = computed<CSSProperties>(() => {
+  if (!isCompactViewport.value || !targetRect.value) return {};
+  return {
+    top: 'auto',
+    bottom: `${Math.max(16, window.innerHeight - targetRect.value.top + 24)}px`,
+  };
+});
+
+const thumbnailsPositionStyle = computed<CSSProperties>(() => {
+  if (!isCompactViewport.value || !targetRect.value) return {};
+  return {
+    bottom: 'auto',
+    top: `${targetRect.value.top + targetRect.value.height + 24}px`,
+  };
+});
+
 let operationToken = 0;
 let previousBodyOverflow = '';
 let previousHtmlOverflow = '';
@@ -207,6 +227,12 @@ function clearDetailsTimer() {
 }
 
 function preventBackgroundScroll(event: Event) {
+  if (
+    event.target instanceof Node &&
+    thumbnailsBar.value?.contains(event.target)
+  ) {
+    return;
+  }
   event.preventDefault();
 }
 
@@ -471,6 +497,8 @@ async function openGallery(index: number) {
   if (token !== operationToken) return;
 
   const destination = fittedRect(image);
+  isCompactViewport.value = window.innerWidth < 1024;
+  targetRect.value = destination;
   backdropVisible.value = true;
   moveTilesFrom(index, sourceRect);
 
@@ -559,6 +587,8 @@ async function switchWork(index: number) {
   if (token !== operationToken) return;
 
   const destination = fittedRect(image);
+  isCompactViewport.value = window.innerWidth < 1024;
+  targetRect.value = destination;
   overlayRect.value = destination;
 
   const originRect = measureTile(index);
@@ -660,6 +690,7 @@ async function finishClose(
   selectedIndex.value = null;
   originIndex.value = null;
   overlayRect.value = null;
+  targetRect.value = null;
   backdropVisible.value = false;
   detailsVisible.value = false;
   isClosing.value = false;
@@ -731,5 +762,14 @@ onBeforeUnmount(() => {
 .group:hover .gallery-tile-img,
 .group:focus-visible .gallery-tile-img {
   transform: scale(1.06);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 </style>

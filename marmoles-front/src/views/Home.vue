@@ -112,8 +112,8 @@
                 class="rounded-2xl grid h-auto min-h-[23rem] grid-cols-1 overflow-hidden bg-white dark:bg-gray-200 shadow-lg transition-shadow duration-300 motion-reduce:transition-none  sm:h-[23rem] sm:grid-cols-[0.95fr_1.05fr] md:h-[25rem]"
                 :class="activeServiceIndex === index % services.length ? 'shadow-2xl' : ''">
                 <div class="h-48 w-full sm:h-full sm:[clip-path:polygon(0_0,100%_0,74%_100%,0_100%)]">
-                  <img v-if="loadedServiceImages.has(index % services.length)" :src="service.image" :alt="service.alt"
-                    loading="eager" decoding="async" class="h-full w-full object-cover">
+                  <img :src="service.image" :alt="service.alt" loading="eager" decoding="async"
+                    class="h-full w-full object-cover">
                 </div>
                 <div class="flex min-w-0 flex-col justify-center p-5 md:p-6">
                   <h3 class="text-lg font-semibold leading-snug text-gray-900 sm:text-xl md:text-2xl">
@@ -572,9 +572,6 @@ const servicesSwiperElement = ref<HTMLElement | null>(null);
 const servicesPreviousButton = ref<HTMLButtonElement | null>(null);
 const servicesNextButton = ref<HTMLButtonElement | null>(null);
 const activeServiceIndex = ref(0);
-const loadedServiceImages = ref(new Set<number>());
-const serviceImageQueue: number[] = [];
-const queuedServiceImages = new Set<number>();
 const reviewsSwiperElement = ref<HTMLElement | null>(null);
 const reviewsPreviousButton = ref<HTMLButtonElement | null>(null);
 const reviewsNextButton = ref<HTMLButtonElement | null>(null);
@@ -607,7 +604,6 @@ let metricsAnimationFrame = 0;
 let heroSwiper: Swiper | undefined;
 let servicesSwiper: Swiper | undefined;
 let reviewsSwiper: Swiper | undefined;
-let isLoadingServiceImage = false;
 
 async function loadReviews() {
   reviewsLoading.value = true;
@@ -714,60 +710,6 @@ function goToService(index: number) {
   servicesSwiper?.slideToLoop(index);
 }
 
-function loadNextServiceImage() {
-  if (isLoadingServiceImage) return;
-
-  const serviceIndex = serviceImageQueue.shift();
-  if (serviceIndex === undefined) return;
-
-  queuedServiceImages.delete(serviceIndex);
-  const service = services[serviceIndex];
-  if (!service) {
-    console.error(`Unable to find service image at index ${serviceIndex}.`);
-    loadNextServiceImage();
-    return;
-  }
-
-  if (loadedServiceImages.value.has(serviceIndex)) {
-    loadNextServiceImage();
-    return;
-  }
-
-  isLoadingServiceImage = true;
-  const image = new Image();
-  image.onload = () => {
-    loadedServiceImages.value = new Set([...loadedServiceImages.value, serviceIndex]);
-    isLoadingServiceImage = false;
-    loadNextServiceImage();
-  };
-  image.onerror = () => {
-    console.error(`Unable to load service image: ${service.image}`);
-    isLoadingServiceImage = false;
-    loadNextServiceImage();
-  };
-  image.src = service.image;
-}
-
-function enqueueVisibleServiceImages(swiper: Swiper) {
-  const visibleSlideCount = Math.max(1, Math.ceil(Number(swiper.params.slidesPerView) || 1));
-  const serviceIndexes = [swiper.realIndex % services.length];
-
-  for (let distance = 1; serviceIndexes.length < visibleSlideCount; distance += 1) {
-    serviceIndexes.push((swiper.realIndex - distance + services.length) % services.length);
-    if (serviceIndexes.length < visibleSlideCount) {
-      serviceIndexes.push((swiper.realIndex + distance) % services.length);
-    }
-  }
-
-  for (const serviceIndex of serviceIndexes) {
-    if (loadedServiceImages.value.has(serviceIndex) || queuedServiceImages.has(serviceIndex)) continue;
-    serviceImageQueue.push(serviceIndex);
-    queuedServiceImages.add(serviceIndex);
-  }
-
-  loadNextServiceImage();
-}
-
 function animateMetrics() {
   if (prefersReducedMotion.value) {
     metrics.value.forEach(metric => {
@@ -863,9 +805,7 @@ onMounted(() => {
     activeServiceIndex.value = servicesSwiper.realIndex % services.length;
     servicesSwiper.on('realIndexChange', swiper => {
       activeServiceIndex.value = swiper.realIndex % services.length;
-      enqueueVisibleServiceImages(swiper);
     });
-    enqueueVisibleServiceImages(servicesSwiper);
   }
 
   AOS.init({ once: true, duration: 800, offset: 100 });
@@ -875,8 +815,6 @@ onBeforeUnmount(() => {
   heroSwiper?.destroy(true, true);
   servicesSwiper?.destroy(true, true);
   reviewsSwiper?.destroy(true, true);
-  serviceImageQueue.length = 0;
-  queuedServiceImages.clear();
   metricsObserver?.disconnect();
   cancelAnimationFrame(metricsAnimationFrame);
 });
