@@ -20,6 +20,20 @@ function parseMaterial(body: unknown) {
   return color && detalle ? { color, detalle } : null;
 }
 
+function parseMaterialUpdate(body: unknown) {
+  if (!body || typeof body !== 'object') return { color: null, detalle: null };
+  const fields = body as Record<string, unknown>;
+  const color =
+    typeof fields.color === 'string' && fields.color.trim() !== ''
+      ? fields.color.trim()
+      : null;
+  const detalle =
+    typeof fields.detalle === 'string' && fields.detalle.trim() !== ''
+      ? fields.detalle.trim()
+      : null;
+  return { color, detalle };
+}
+
 function parseId(value: string | string[] | undefined) {
   if (typeof value !== 'string') return null;
   const id = Number(value);
@@ -102,11 +116,11 @@ export function actualizarMaterial(material: Material) {
       }
 
       files = await runMulter(req, res);
-      const fields = parseMaterial(req.body);
-      if (!fields) {
+      const { color, detalle } = parseMaterialUpdate(req.body);
+      if (!color && !detalle && files.length === 0) {
         return res.status(400).json({
           status: 'error',
-          message: 'Se requieren "color" y "detalle"'
+          message: 'Debés enviar al menos "color", "detalle" o una imagen en "image"'
         });
       }
 
@@ -124,9 +138,19 @@ export function actualizarMaterial(material: Material) {
       }
 
       uploadedImages = files.length ? await persistImages(files, connection) : [];
-      await connection.query(
-        `UPDATE ${materialTables[material]} SET color = $1, detalle = $2, imagen_id = COALESCE($3, imagen_id) WHERE id = $4`,
-        [fields.color, fields.detalle, uploadedImages[0]?.id ?? null, id]
+      const result = await connection.query<{
+        id: number;
+        color: string;
+        detalle: string;
+        imagen_id: number | null;
+      }>(
+        `UPDATE ${materialTables[material]}
+         SET color = COALESCE($1, color),
+             detalle = COALESCE($2, detalle),
+             imagen_id = COALESCE($3, imagen_id)
+         WHERE id = $4
+         RETURNING id, color, detalle, imagen_id`,
+        [color, detalle, uploadedImages[0]?.id ?? null, id]
       );
       await connection.query('COMMIT');
       transactionStarted = false;
@@ -134,9 +158,8 @@ export function actualizarMaterial(material: Material) {
       return res.json({
         status: 'ok',
         data: {
-          id,
-          ...fields,
-          ...(uploadedImages[0] ? { imagen_id: uploadedImages[0].id, path: uploadedImages[0].path } : {})
+          ...result.rows[0],
+          ...(uploadedImages[0] ? { path: uploadedImages[0].path } : {})
         }
       });
     } catch (error) {

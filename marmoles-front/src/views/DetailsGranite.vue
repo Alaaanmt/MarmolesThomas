@@ -1,95 +1,27 @@
 <template>
-    <!--Detalles de Mesadas-->
-   <section class="pt-32 px-12 md:px-24 lg:px-48">
-        <template v-if="isLoading">
-            <div v-for="n in 4" :key="n" class="w-full flex flex-col lg:flex-row gap-6 lg:gap-10">
-                <div class="w-full flex flex-col justify-center gap-4">
-                    <div class="skeleton h-7 w-1/3"></div>
-                    <div class="skeleton h-4 w-full"></div>
-                    <div class="skeleton h-4 w-5/6"></div>
-                </div>
-                <div class="skeleton w-1/2 md:w-1/3 lg:w-1/4 aspect-square mx-auto"></div>
-            </div>
-            <div v-for="n in 3" :key="`separator-${n}`" class="border my-10 border-gray-200 dark:border-gray-600"></div>
-        </template>
-        <template v-else>
-            <div v-for="item in detailsGranite" :key="item.id">
-                <div class="w-full h-full flex flex-col lg:flex-row gap-6 lg:gap-10">
-                    <div class="w-full flex flex-col justify-center">
-                        <h2 class="text-xl md:text-2xl font-bold text-cyan-600 mb-4">{{ item.color }}</h2>
-                        <p class="text-[12px] md:text-sm text-gray-700 dark:text-gray-200 mb-6">{{ item.detalle }}</p>
-                    </div>
-                    <div
-                        class="relative aspect-square w-1/2 md:w-1/3 lg:w-1/4 mx-auto overflow-hidden rounded-md bg-gray-200 dark:bg-neutral-700">
-                        <div v-if="!loadedImageIds.has(item.id)" class="skeleton absolute inset-0" aria-hidden="true">
-                        </div>
-                        <img :src="item.path != null ? item.path : '/img/logo.png'" :alt="item.color"
-                            class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
-                            :class="loadedImageIds.has(item.id) ? 'opacity-100' : 'opacity-0'" loading="lazy"
-                            decoding="async" @load="revealImage(item.id, $event)">
-                    </div>
-                </div>
-                <div class="border my-10 border-gray-200 dark:border-gray-600"></div>
-            </div>
-        </template>
-    </section>
-
-
-    <!--Boton-->
-    <div class="flex pt-6 pb-10 gap-1 justify-center items-center cursor-pointer" @click="goBack()">
-        <div class="w-4 h-4">
-            <img src="/img/arrow-left.svg" class="w-full h-full object-cover dark:invert">
-        </div>
-        <div>Volver</div>
-    </div>
+    <main class="bg-[#0A0C0D]">
+        <ChromaticIndex :items="detailsGranite" category="Granito" :loading="isLoading" />
+    </main>
 </template>
 
 <script setup lang="ts">
-// VUE
 import { onBeforeMount, ref } from 'vue';
-import { useHomeNavigation } from '@/composables/useHomeNavigation';
-
-// BASE URL
+import axios from 'axios';
+import ChromaticIndex from '@/components/ChromaticIndex.vue';
+import { normalizeMaterialSamples, type MaterialSample } from '@/types/materialSample';
 import { baseUrl } from '@/utilities';
 
-//AXIOS
-import axios from 'axios';
-
-// DATA
-const detailsGranite = ref<any>([]);
-const loadedImageIds = ref(new Set<number>());
-const { navigateToHomeSection } = useHomeNavigation();
+const detailsGranite = ref<MaterialSample[]>([]);
 const isLoading = ref(true);
-const base = baseUrl
 
-async function revealImage(itemId: number, event: Event) {
-    const image = event.currentTarget;
-    if (!(image instanceof HTMLImageElement)) return;
-
-    try {
-        await image.decode();
-        loadedImageIds.value.add(itemId);
-    } catch (error) {
-        console.error(`Error decoding granite image ${itemId}:`, error);
-    }
-}
-
-//FUNCTIONS
-function goBack() {
-    void navigateToHomeSection('colores');
-}
-
-
-// LIFECYCLES
 onBeforeMount(async () => {
     try {
-    const responseDG = await axios.get(base + '/granitodetalles');
-    detailsGranite.value = responseDG.data.data;
+        const response = await axios.get<{ data: MaterialSample[] }>(`${baseUrl}/granitodetalles`);
+        detailsGranite.value = normalizeMaterialSamples(response.data.data);
     } catch (error) {
         console.error('Error fetching details granite:', error);
     } finally {
         isLoading.value = false;
     }
 });
-
 </script>

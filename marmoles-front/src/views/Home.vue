@@ -8,7 +8,8 @@
             <div
               class="flex min-h-24 items-center justify-center px-6 py-5 text-center md:min-h-0 md:px-10 md:py-7 lg:px-16">
               <h2
-                class="text-2xl font-semibold uppercase leading-tight tracking-wide sm:text-4xl md:text-5xl lg:text-6xl">{{ item.text }}
+                class="text-2xl font-semibold uppercase leading-tight tracking-wide sm:text-4xl md:text-5xl lg:text-6xl">
+                {{ item.text }}
               </h2>
             </div>
             <div class="h-64 overflow-hidden sm:h-80 md:h-[38rem]">
@@ -36,7 +37,7 @@
               Oficio familiar que perdura.
             </h2>
           </div>
-          <div class="space-y-4 text-base leading-relaxed text-gray-700 dark:text-gray-200 md:text-lg">
+          <div class="space-y-4 text-pretty text-base leading-relaxed text-gray-700 dark:text-gray-200 md:text-lg">
             <p>En Mármoles Thomas trabajamos desde hace más de 32 años en la fabricación e instalación de mesadas,
               vanitorys, pisos y revestimientos en mármol, granito y silestone.</p>
             <p>Somos una empresa familiar que combina la experiencia artesanal con materiales de primera calidad para
@@ -46,7 +47,7 @@
           </div>
         </div>
         <div class="relative h-72 overflow-hidden md:h-[28rem]">
-          <img src="/img/granite/mesadaYalzada.png" alt="Mesada de granito instalada en una cocina"
+          <img src="/img/granite/mesadaYalzada.webp" alt="Mesada de granito instalada en una cocina"
             class="h-full w-full object-cover object-center">
         </div>
       </div>
@@ -54,8 +55,7 @@
   </div>
 
   <!--NuestrosTrabajos-->
-  <section id="nuestrosTrabajos"
-    class="arreglo-scroll px-6 py-10 dark:bg-neutral-800 md:px-12 md:py-16 lg:px-24">
+  <section id="nuestrosTrabajos" class="arreglo-scroll px-6 py-10 dark:bg-neutral-800 md:px-12 md:py-16 lg:px-24">
     <div class="mx-auto max-w-6xl" data-aos="fade-up" data-aos-duration="1000">
       <div class="mb-10 md:mb-12">
         <div>
@@ -106,12 +106,12 @@
       <div class="relative">
         <div ref="servicesSwiperElement" class="swiper" aria-label="Carrusel de nuestros servicios">
           <div class="swiper-wrapper items-stretch py-6">
-            <article v-for="(service, index) in carouselServices" :key="`${service.title}-${index}`"
+            <article v-for="(service, index) in services" :key="service.title"
               class="swiper-slide relative h-auto">
               <div
                 class="rounded-2xl grid h-auto min-h-[23rem] grid-cols-1 overflow-hidden bg-white dark:bg-gray-200 shadow-lg transition-shadow duration-300 motion-reduce:transition-none  sm:h-[23rem] sm:grid-cols-[0.95fr_1.05fr] md:h-[25rem]"
                 :class="activeServiceIndex === index % services.length ? 'shadow-2xl' : ''">
-                <div class="h-48 w-full sm:h-full sm:[clip-path:polygon(0_0,100%_0,74%_100%,0_100%)]">
+                <div class="h-48 w-full bg-neutral-200 dark:bg-neutral-700 sm:h-full sm:[clip-path:polygon(0_0,100%_0,74%_100%,0_100%)]">
                   <img :src="service.image" :alt="service.alt" loading="eager" decoding="async"
                     class="h-full w-full object-cover">
                 </div>
@@ -328,8 +328,7 @@
           Volver a intentar
         </button>
       </div>
-      <div v-else-if="reviews.length === 0"
-        class="rounded-2xl bg-white px-6 py-12 text-center dark:bg-white md:px-12">
+      <div v-else-if="reviews.length === 0" class="rounded-2xl bg-white px-6 py-12 text-center dark:bg-white md:px-12">
         <p class="text-xl font-semibold text-black">Todavía no hay opiniones para mostrar.</p>
         <p class="mt-2 text-gray-700">Si ya hicimos un trabajo para vos, nos encantaría conocer tu experiencia.</p>
       </div>
@@ -338,24 +337,24 @@
           <div class="swiper-wrapper items-stretch">
             <article v-for="review in reviews" :key="review.id" class="swiper-slide h-auto">
               <div
-                class="flex h-[26rem] flex-col justify-between gap-8 rounded-2xl bg-white dark:bg-gray-200 p-6 md:h-[28rem] md:p-8">
+                class="flex h-[24rem] flex-col justify-between gap-6 rounded-2xl bg-white p-5 dark:bg-gray-200 md:h-[26rem] md:p-6">
                 <div>
                   <p class="mb-5 flex gap-1 text-cyan-800 " role="img"
                     :aria-label="`${review.estrellas} de 5 estrellas`">
-                    <svg v-for="star in 5" :key="star" class="h-7 w-7 md:h-8 md:w-8"
+                    <svg v-for="star in 5" :key="star" class="h-6 w-6 md:h-7 md:w-7"
                       :class="star <= review.estrellas ? 'fill-current' : 'fill-none stroke-current'"
                       viewBox="0 0 24 24" aria-hidden="true">
                       <path d="m12 2.4 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4Z" />
                     </svg>
                   </p>
-                  <blockquote class="line-clamp-5 text-xl leading-relaxed text-gray-900 md:text-2xl">
+                  <blockquote class="line-clamp-5 text-lg leading-relaxed text-gray-900 md:text-xl">
                     {{ review.comentario || 'Dejó su calificación y quiso compartirla con nosotros.' }}
                   </blockquote>
-                  <p v-if="review.trabajos.length > 0" class="mt-4 line-clamp-2 text-gray-700">
+                  <p v-if="review.trabajos.length > 0" class="mt-3 line-clamp-2 text-sm text-gray-700">
                     Trabajo: {{ review.trabajos.join(' · ') }}
                   </p>
                 </div>
-                <p class="shrink-0 text-lg font-semibold text-gray-900 ">
+                <p class="shrink-0 text-base font-semibold text-gray-900">
                   {{ review.nombre }}
                 </p>
               </div>
@@ -363,7 +362,7 @@
           </div>
         </div>
 
-  
+
       </div>
 
       <div class="mt-16 bg-cyan-950 px-6 py-8 text-white md:mt-20 md:px-12 md:py-12">
@@ -473,9 +472,9 @@ import 'aos/dist/aos.css';
 
 // DATA
 const imagesCarrousel = [
-  { id: 1, img: '/img/granite/image.png', text: 'Mesadas', alt: 'Mesada de piedra instalada en una cocina' },
+  { id: 1, img: '/img/granite/image.webp', text: 'Mesadas', alt: 'Mesada de piedra instalada en una cocina' },
   { id: 2, img: '/img/furniture/melaminaAzul.jpeg', text: 'Muebles', alt: 'Mueble a medida realizado en el taller' },
-  { id: 3, img: '/img/Portada-vanitory.jpg', text: 'Vanitorys', alt: 'Vanitory de piedra y mueble a medida' },
+  { id: 3, img: '/img/Portada-vanitory.webp', text: 'Vanitorys', alt: 'Vanitory de piedra y mueble a medida' },
 ];
 
 const works = [
@@ -495,36 +494,34 @@ const services: Service[] = [
   {
     title: 'Medición a domicilio',
     description: 'Visitamos tu obra o vivienda para tomar dimensiones exactas con precisión milimétrica, asegurando que cada pieza encaje a la perfección.',
-    image: '/img/UsServices/Medicion.png',
+    image: '/img/UsServices/Medicion.webp',
     alt: 'Profesional midiendo una mesada de piedra con cinta métrica',
   },
   {
     title: 'Cortes y fabricación a medida',
     description: 'Cortes a medida, regruesos, ingletes, zócalos y molduras en granito, mármol y cuarzo, además de amoblamientos de melamina de 18 mm.',
-    image: '/img/UsServices/Cortes.jpeg',
+    image: '/img/UsServices/Cortes.webp',
     alt: 'Corte profesional de una placa de piedra en el taller',
   },
   {
     title: 'Pegado de bachas y calados',
     description: 'Instalación y sellado prolijo de bachas bajo mesada, piletas de acero inoxidable y calados exactos para anafes y grifería.',
-    image: '/img/UsServices/Calado.jpeg',
+    image: '/img/UsServices/Calado.webp',
     alt: 'Mesada de piedra con bacha de acero inoxidable instalada',
   },
   {
     title: 'Envío e instalación en AMBA',
     description: 'Traslado seguro e instalación profesional en San Justo, Zona Oeste y todo el Área Metropolitana de Buenos Aires.',
-    image: '/img/UsServices/Suran.png',
+    image: '/img/UsServices/Suran.webp',
     alt: 'Instalación profesional de una mesada de piedra en una cocina',
   },
   {
     title: 'Asesoramiento en materiales y colores',
     description: 'Te guiamos en la elección del material, los colores y las terminaciones.',
-    image: '/img/UsServices/Colores.jpeg',
+    image: '/img/UsServices/Colores.webp',
     alt: 'Muestras de granito, mármol y cuarzo en distintas tonalidades',
   },
 ];
-
-const carouselServices: Service[] = [...services, ...services];
 
 interface MelamineColor {
   id: number;

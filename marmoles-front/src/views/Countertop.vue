@@ -1,7 +1,7 @@
 <template>
     <!--Presentacion-->
     <section>
-        <div class="relative pt-24 flex justify-center">
+        <a href="https://wa.me/5491121666225" target="_blank" class="relative pt-24 flex justify-center">
             <div class="w-full h-96 md:h-110 lg:h-120">
                 <video class="absolute inset-0 z-10 h-full w-full object-cover object-top" :autoplay="true" muted loop
                     playsinline preload="metadata" aria-hidden="true">
@@ -21,12 +21,12 @@
                 <p class="text-xs md:text-base text-gray-200 leading-relaxed">
                     Mesadas en granito, silestone y mármol
                 </p>
-                <a href="https://wa.me/5491121666225" target="_blank" rel="noopener noreferrer"
+                <div  rel="noopener noreferrer"
                     class="mt-3 md:mt-4 inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-950/60 px-3 py-1 text-[11px] md:text-xs font-medium text-cyan-200 transition-colors hover:bg-cyan-800/70 hover:text-white">
                     <span>Consultas: 11 2166-6225</span>
-                </a>
             </div>
-        </div>
+            </div>
+        </a>
     </section>
     <!--Trabajos-->
     <WorksGallery :items="detailsWorks" :loading="isLoading" />

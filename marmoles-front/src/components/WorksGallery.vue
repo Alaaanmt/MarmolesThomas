@@ -79,13 +79,22 @@
         </h2>
       </div>
 
-      <!-- Imagen ampliada -->
+      <!-- Imagen ampliada (deslizable con dedo o mouse) -->
       <img
         ref="expandedImage"
         :src="selectedItem.path ?? '/img/logo.png'"
         :alt="selectedItem.titulo"
-        class="pointer-events-none fixed z-20 rounded-md object-cover shadow-2xl"
+        draggable="false"
+        class="fixed z-20 select-none rounded-md object-cover shadow-2xl touch-none"
+        :class="[
+          isDragging ? 'cursor-grabbing' : 'cursor-grab',
+          isDragging ? '' : 'transition-transform duration-200 ease-out',
+        ]"
         :style="overlayImageStyle"
+        @pointerdown="handleImagePointerDown"
+        @pointermove="handleImagePointerMove"
+        @pointerup="handleImagePointerUp"
+        @pointercancel="handleImagePointerUp"
       >
 
       <!-- Tira de miniaturas: entra desde la derecha hacia el centro (estilo AOS fade-left) -->
@@ -178,6 +187,12 @@ const detailsVisible = ref(false);
 const isClosing = ref(false);
 const prefersReducedMotion = ref(false);
 
+// Estado del swipe / drag en la imagen ampliada
+const isDragging = ref(false);
+const dragOffsetX = ref(0);
+let activePointerId: number | null = null;
+let dragStartX = 0;
+
 const selectedItem = computed(() => {
   if (selectedIndex.value === null) return null;
   return props.items[selectedIndex.value] ?? null;
@@ -191,7 +206,7 @@ const overlayImageStyle = computed<CSSProperties>(() => {
     top: `${rect.top}px`,
     width: `${rect.width}px`,
     height: `${rect.height}px`,
-    transform: `rotate(${rect.rotation}deg)`,
+    transform: `translate3d(${dragOffsetX.value}px, 0, 0) rotate(${rect.rotation}deg)`,
   };
 });
 
@@ -223,6 +238,54 @@ function clearDetailsTimer() {
   if (detailsTimer !== undefined) {
     window.clearTimeout(detailsTimer);
     detailsTimer = undefined;
+  }
+}
+
+function resetDragState() {
+  isDragging.value = false;
+  dragOffsetX.value = 0;
+  activePointerId = null;
+}
+
+function handleImagePointerDown(event: PointerEvent) {
+  if (selectedIndex.value === null || isClosing.value || props.items.length < 2) return;
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+  activePointerId = event.pointerId;
+  dragStartX = event.clientX;
+  dragOffsetX.value = 0;
+  isDragging.value = true;
+
+  if (event.currentTarget instanceof HTMLElement) {
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+}
+
+function handleImagePointerMove(event: PointerEvent) {
+  if (!isDragging.value || event.pointerId !== activePointerId) return;
+  dragOffsetX.value = event.clientX - dragStartX;
+}
+
+function handleImagePointerUp(event: PointerEvent) {
+  if (!isDragging.value || event.pointerId !== activePointerId) return;
+
+  const deltaX = dragOffsetX.value;
+  const threshold = Math.min(60, window.innerWidth * 0.15);
+
+  if (event.currentTarget instanceof HTMLElement && event.currentTarget.hasPointerCapture(event.pointerId)) {
+    event.currentTarget.releasePointerCapture(event.pointerId);
+  }
+
+  resetDragState();
+
+  if (selectedIndex.value === null || props.items.length < 2) return;
+
+  if (deltaX <= -threshold) {
+    const nextIndex = (selectedIndex.value + 1) % props.items.length;
+    void switchWork(nextIndex);
+  } else if (deltaX >= threshold) {
+    const prevIndex = (selectedIndex.value - 1 + props.items.length) % props.items.length;
+    void switchWork(prevIndex);
   }
 }
 
@@ -460,6 +523,7 @@ async function openGallery(index: number) {
   if (selectedIndex.value !== null || isClosing.value || !props.items[index]) return;
 
   clearDetailsTimer();
+  resetDragState();
   const token = ++operationToken;
   const sourceImage = tileButtons.value[index]?.querySelector('img');
   if (sourceImage) {
@@ -556,6 +620,7 @@ async function openGallery(index: number) {
 async function switchWork(index: number) {
   if (selectedIndex.value === null || isClosing.value || index === selectedIndex.value || !props.items[index]) return;
 
+  resetDragState();
   const token = ++operationToken;
   const item = props.items[index];
   const preloadedImage = new Image();
@@ -611,6 +676,7 @@ async function switchWork(index: number) {
 async function closeGallery() {
   if (selectedIndex.value === null || isClosing.value) return;
   clearDetailsTimer();
+  resetDragState();
   isClosing.value = true;
 
   const token = ++operationToken;
@@ -747,6 +813,7 @@ watch(() => props.loading, loading => {
 onBeforeUnmount(() => {
   operationToken += 1;
   clearDetailsTimer();
+  resetDragState();
   entranceObserver?.disconnect();
   cancelAllMotions();
   unlockPageScroll();
