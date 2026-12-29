@@ -54,7 +54,7 @@
                                 {{ category }}
                             </p>
                             <h2
-                                class="material-name mt-4 max-w-full text-[clamp(36px,8vw,104px)] font-normal uppercase leading-[0.89] tracking-[0.01em]">
+                                class="material-name mt-4 max-w-full text-[clamp(48px,8vw,104px)] font-normal uppercase leading-[0.89] tracking-[0.01em]">
                                 {{ sampleName(item) }}
                             </h2>
                             <p v-if="item.detalle"

@@ -65,7 +65,7 @@ const router = createRouter({
       const headerHeight = document.getElementById('site-navbar')?.getBoundingClientRect().height ?? 96;
       return {
         top: anchor.getBoundingClientRect().top + window.scrollY - headerHeight,
-        behavior: 'instant',
+        behavior: 'smooth',
       };
     }
 
