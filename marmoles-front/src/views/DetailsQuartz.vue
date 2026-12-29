@@ -1,6 +1,11 @@
 <template>
     <main class="bg-[#0A0C0D]">
-        <ChromaticIndex :items="detailsQuartz" category="Silestone" :loading="isLoading" />
+        <ChromaticIndex
+            :items="detailsQuartz"
+            category="Silestone"
+            :loading="isLoading"
+            return-section="colores"
+        />
     </main>
 </template>
 

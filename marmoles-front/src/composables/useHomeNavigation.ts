@@ -9,34 +9,26 @@ export function useHomeNavigation() {
 
     async function navigateToHomeSection(section: HomeSection) {
         const hash = `#${section}`;
-        const changedPage = route.path !== '/';
-        let onHomeEntered: (() => void) | undefined;
-        const homeEntered = changedPage
-            ? new Promise<void>(resolve => {
-                const listener = () => {
-                    window.removeEventListener('home-route-entered', listener);
-                    resolve();
-                };
-                onHomeEntered = listener;
-                window.addEventListener('home-route-entered', onHomeEntered, { once: true });
-            })
-            : Promise.resolve();
+        let homeRouteEntered: Promise<void> | undefined;
+        let cancelHomeRouteWait = () => {};
 
-        try {
-            if (changedPage || route.hash !== hash) {
-                const failure = await router.push({ path: '/', hash });
-                if (failure || route.path !== '/') {
-                    if (onHomeEntered) window.removeEventListener('home-route-entered', onHomeEntered);
-                    return;
-                }
+        if (route.path !== '/' || route.hash !== hash) {
+            if (route.path !== '/') {
+                homeRouteEntered = new Promise<void>(resolve => {
+                    const onHomeRouteEntered = () => resolve();
+                    window.addEventListener('home-route-entered', onHomeRouteEntered, { once: true });
+                    cancelHomeRouteWait = () => window.removeEventListener('home-route-entered', onHomeRouteEntered);
+                });
             }
 
-            if (changedPage) await homeEntered;
-        } catch (error) {
-            if (onHomeEntered) window.removeEventListener('home-route-entered', onHomeEntered);
-            throw error;
+            const failure = await router.push({ path: '/', hash });
+            if (failure || route.path !== '/') {
+                cancelHomeRouteWait();
+                return;
+            }
         }
 
+        if (homeRouteEntered) await homeRouteEntered;
         await nextTick();
         await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 

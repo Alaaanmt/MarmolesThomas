@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 @plugin "daisyui";
+
+@theme {
+    --font-montserrat: 'Montserrat', sans-serif;
+    --font-anton: 'Anton', 'Arial Narrow', Impact, sans-serif;
+    --font-lato: 'Lato', sans-serif;
+}
+
 section,
 article,
 div {
@@ -171,4 +178,12 @@ body,
 .order-checkbox:focus-visible {
     outline: 2px solid #06b6d4;
     outline-offset: 2px;
+}
+
+.material-name {
+    font-family: 'Anton', 'Arial Narrow', Impact, sans-serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    line-height: 0.89;
+    letter-spacing: 0.01em;
 }

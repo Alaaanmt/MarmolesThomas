@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { nextTick } from 'vue';
 import { siteUrl } from '@/utilities';
 import Home from '../views/Home.vue';
 import DetailsGranite from '../views/DetailsGranite.vue';
@@ -34,10 +35,40 @@ const routes = [
     { path: '/abstract/:resumenId', component: Abstract, meta: { scrollToTopOnBack: true } },
 ];
 
+const detailHomeSections: Record<string, string> = {
+  '/detailsGranite': 'colores',
+  '/detailsMarble': 'colores',
+  '/detailsQuartz': 'colores',
+  '/detailsFurniture': 'coloresMelamina',
+};
+
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior(to, _from, savedPosition) {
+  async scrollBehavior(to, from, savedPosition) {
+    const homeSection = to.path === '/' && savedPosition ? detailHomeSections[from.path] : undefined;
+    if (homeSection) {
+      await new Promise<void>(resolve => {
+        window.addEventListener('home-route-entered', () => resolve(), { once: true });
+      });
+      await nextTick();
+      await new Promise<void>(resolve => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
+
+      const anchor = document.getElementById(homeSection);
+      if (!anchor) {
+        console.error(`Cannot restore Home position: #${homeSection} was not found`);
+        return { top: 0, behavior: 'instant' };
+      }
+
+      const headerHeight = document.getElementById('site-navbar')?.getBoundingClientRect().height ?? 96;
+      return {
+        top: anchor.getBoundingClientRect().top + window.scrollY - headerHeight,
+        behavior: 'instant',
+      };
+    }
+
     if (savedPosition && !to.meta.scrollToTopOnBack) return savedPosition;
 
     if (to.hash) {

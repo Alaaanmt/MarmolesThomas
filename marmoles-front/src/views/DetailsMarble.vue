@@ -1,6 +1,11 @@
 <template>
     <main class="bg-[#0A0C0D]">
-        <ChromaticIndex :items="detailsMarble" category="Mármol" :loading="isLoading" />
+        <ChromaticIndex
+            :items="detailsMarble"
+            category="Mármol"
+            :loading="isLoading"
+            return-section="colores"
+        />
     </main>
 </template>
 
