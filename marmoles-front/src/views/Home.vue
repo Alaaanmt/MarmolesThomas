@@ -22,11 +22,11 @@
   </section>
 
   <!--Separador-->
-  <div class="relative isolate bg-[url('/img/quartz/calacattaGold.jpg')] bg-cover bg-center py-10 dark:bg-neutral-800">
+  <div id="quienesSomos"
+    class="relative isolate arreglo-scroll bg-[url('/img/quartz/calacattaGold.jpg')] bg-cover bg-center pt-0 pb-10 dark:bg-neutral-800 md:min-h-[calc(100vh-6rem)] lg:flex lg:flex-col lg:justify-center">
     <div aria-hidden="true"
       class="theme-transition-overlay pointer-events-none absolute inset-0 z-0 bg-neutral-800 opacity-0 dark:opacity-100">
     </div>
-    <div id="quienesSomos" class="arreglo-scroll relative z-10 dark:border-gray-600"></div>
 
     <section class="relative z-10 px-6 py-10 md:px-12 md:py-16 lg:px-24">
       <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-20"
@@ -55,7 +55,7 @@
   </div>
 
   <!--NuestrosTrabajos-->
-  <section id="nuestrosTrabajos" class="arreglo-scroll px-6 py-10 dark:bg-neutral-800 md:px-12 md:py-16 lg:px-24">
+  <section id="nuestrosTrabajos" class="arreglo-scroll px-6 py-10 dark:bg-neutral-800 md:px-12 md:pt-12 md:pb-20 lg:px-24">
     <div class="mx-auto max-w-6xl" data-aos="fade-up" data-aos-duration="1000">
       <div class="mb-10 md:mb-12">
         <div>
@@ -88,13 +88,13 @@
 
   <!--NuestrosServicios-->
   <section id="servicios" aria-labelledby="servicios-title"
-    class="relative isolate arreglo-scroll bg-[url('/img/quartz/calacattaGold.jpg')] bg-cover bg-center px-4 py-16 dark:bg-neutral-800 sm:px-6 md:px-12 md:py-16 lg:px-24">
+    class="relative isolate arreglo-scroll bg-[url('/img/quartz/calacattaGold.jpg')] bg-cover bg-center px-4 pt-10 pb-16 dark:bg-neutral-800 sm:px-6 md:px-12 md:pt-12 md:pb-20 lg:px-24">
     <div aria-hidden="true"
       class="theme-transition-overlay pointer-events-none absolute inset-0 z-0 bg-neutral-800 opacity-0 dark:opacity-100">
     </div>
     <div class="relative z-10 mx-auto max-w-7xl" data-aos="fade-up" data-aos-duration="1000">
       <header class="mx-auto mb-10 max-w-3xl text-center md:mb-1">
-        <span class="mx-auto mb-5 block h-1 w-16 bg-cyan-600 dark:bg-cyan-400" aria-hidden="true"></span>
+        <span class="dark:block hidden mx-auto mb-5 h-1 w-16 bg-cyan-600 dark:bg-cyan-400" aria-hidden="true"></span>
         <h2 id="servicios-title" class="text-3xl font-semibold leading-tight md:text-4xl">
           Nuestros servicios
         </h2>
@@ -158,9 +158,9 @@
   <div id="colores" class="arreglo-scroll "></div>
 
   <!--Materiales-->
-  <section aria-labelledby="materiales-title" class="px-6 py-12 dark:bg-neutral-800 md:px-12 md:py-16 lg:px-24">
+  <section aria-labelledby="materiales-title" class="px-6 py-12 dark:bg-neutral-800 md:px-12 md:pt-12 md:pb-20 lg:px-24">
     <div class="mx-auto max-w-6xl">
-      <div class="mb-12 md:mb-20" data-aos="fade-up">
+      <div class="mb-12 md:mb-12" data-aos="fade-up">
         <span class="mb-4 hidden h-1 w-12 bg-cyan-400 dark:block" aria-hidden="true"></span>
         <h2 id="materiales-title" class="text-3xl font-semibold md:text-4xl">Colores y materiales</h2>
         <p class="mt-3 max-w-2xl text-base leading-relaxed text-gray-700 dark:text-gray-200 md:text-lg">
@@ -241,7 +241,7 @@
     class="relative isolate overflow-hidden bg-neutral-950 text-white">
     <video class="absolute inset-0 -z-20 h-full w-full object-cover" :autoplay="!prefersReducedMotion" muted loop
       playsinline preload="metadata" poster="/img/image.jpg" aria-hidden="true">
-      <source src="/video/videoMarmoles.mp4" type="video/mp4">
+      <source src="/video/videoHome.mp4" type="video/mp4">
     </video>
     <div class="absolute inset-0 -z-10 bg-neutral-800/75"></div>
     <div class="mx-auto max-w-6xl px-6 py-36 md:px-12 md:py-44">
