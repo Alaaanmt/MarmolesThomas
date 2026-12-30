@@ -63,8 +63,9 @@ const router = createRouter({
       }
 
       const headerHeight = document.getElementById('site-navbar')?.getBoundingClientRect().height ?? 96;
+      const additionalOffset = homeSection === 'coloresMelamina' ? 8 : 0;
       return {
-        top: anchor.getBoundingClientRect().top + window.scrollY - headerHeight,
+        top: anchor.getBoundingClientRect().top + window.scrollY - headerHeight - additionalOffset,
         behavior: 'smooth',
       };
     }
