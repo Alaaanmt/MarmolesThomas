@@ -37,13 +37,14 @@
                 No hay muestras disponibles.
             </p>
 
-            <TransitionGroup v-else tag="div" class="contents"
-                enter-active-class="transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
-                enter-from-class="-translate-y-3 opacity-0" enter-to-class="translate-y-0 opacity-100">
-                <section v-for="item in items" :key="item.id" :ref="element => setBandRef(item.id, element)"
+            <TransitionGroup v-else appear tag="div" class="contents"
+                enter-active-class="transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-[opacity]"
+                enter-from-class="-translate-y-1 opacity-0 motion-reduce:translate-y-0"
+                enter-to-class="translate-y-0 opacity-100" @after-enter="clearBandEntryDelay">
+                <section v-for="(item, index) in items" :key="item.id" :ref="element => setBandRef(item.id, element)"
                     :data-sample-id="item.id"
                     class="relative flex w-full items-start bg-[#17191A] bg-cover bg-center sm:items-center"
-                    :style="bandStyle(item)" :aria-label="`${category}: ${sampleName(item)}`">
+                    :style="bandStyle(item, index)" :aria-label="`${category}: ${sampleName(item)}`">
                     <div aria-hidden="true" class="pointer-events-none absolute inset-0 sm:hidden"
                         :style="gradientStyle(item, 'vertical')"></div>
                     <div aria-hidden="true" class="pointer-events-none absolute inset-0 hidden sm:block"
@@ -58,8 +59,9 @@
                                 {{ sampleName(item) }}
                             </h2>
                             <p v-if="item.detalle"
+                                :ref="element => setDetailRef(item.id, element)"
                                 class="mt-6 max-w-[44ch] text-base leading-relaxed sm:mt-7 sm:text-xl">
-                                {{ item.detalle }}
+                                {{ displayedDetail(item) }}
                             </p>
                             <div v-if="item.combinaciones?.length"
                                 class="mt-6 flex flex-wrap items-center gap-2 sm:mt-7">
@@ -112,6 +114,8 @@ const { navigateToHomeSection } = useHomeNavigation();
 const activeId = ref<number | null>(props.items[0]?.id ?? null);
 const indexElement = ref<HTMLElement | null>(null);
 const bandElements = new Map<number, Element>();
+const detailElements = new Map<number, HTMLElement>();
+const displayedDetails = ref(new Map<number, string>());
 const headerHeight = ref(96);
 const indexHeight = ref(72);
 let observer: IntersectionObserver | null = null;
@@ -160,14 +164,14 @@ function palette(item: MaterialSample): { wash: string; foreground: string } {
         return { wash: 'rgba(207, 183, 145, 0.76)', foreground: 'text-[#0A0C0D]' };
     }
     if (/\b(perla)\b/.test(name)) {
-        return { wash: 'rgba(194, 195, 190, 0.86)', foreground: 'text-[#0A0C0D]' };
+        return { wash: 'rgba(194, 195, 195, 0.89)', foreground: 'text-[#0A0C0D]' };
     }
     if (/\b(san felipe)\b/.test(name)) {
         return { wash: 'rgba(84, 72, 61, 0.85)', foreground: 'text-white' };
     }
     if (/\b(gris mara)\b/.test(name)) {
-        return { wash: 'rgba(198, 200, 199, 0.86)', foreground: 'text-[#0A0C0D]' };
-    }
+    return { wash: 'rgba(67, 72, 71, 0.88)', foreground: 'text-white' };
+}
     if (/\b(gris veteado)\b/.test(name)) {
         return { wash: 'rgba(202, 202, 202, 0.76)', foreground: 'text-[#0A0C0D]' };
     }
@@ -175,7 +179,7 @@ function palette(item: MaterialSample): { wash: string; foreground: string } {
         return { wash: 'rgba(46, 29, 20, 0.76)', foreground: 'text-white' };
     }
 
-    return { wash: 'rgba(235, 231, 222, 0.86)', foreground: 'text-[#0A0C0D]' };
+    return { wash: 'rgba(235, 231, 228, 0.75)', foreground: 'text-[#0A0C0D]' };
 }
 
 function gradientStyle(item: MaterialSample, direction: 'vertical' | 'horizontal'): CSSProperties {
@@ -191,16 +195,183 @@ function backgroundStyle(item: MaterialSample): CSSProperties {
     return item.path ? { backgroundImage: `url("${item.path}")` } : {};
 }
 
-function goBack() {
-    void navigateToHomeSection(props.returnSection);
+function displayedDetail(item: MaterialSample) {
+    return displayedDetails.value.get(item.id) ?? item.detalle ?? '';
 }
 
-function bandStyle(item: MaterialSample): CSSProperties {
+function setDetailRef(id: number, element: Element | ComponentPublicInstance | null) {
+    if (element instanceof HTMLElement) {
+        detailElements.set(id, element);
+    } else {
+        detailElements.delete(id);
+    }
+}
+
+function createDetailMeasurer(element: HTMLElement, text: string) {
+    const measurer = element.cloneNode(false) as HTMLElement;
+    const style = getComputedStyle(element);
+
+    measurer.textContent = text;
+    measurer.style.position = 'fixed';
+    measurer.style.left = '-10000px';
+    measurer.style.top = '0';
+    measurer.style.width = `${element.clientWidth}px`;
+    measurer.style.maxWidth = 'none';
+    measurer.style.height = 'auto';
+    measurer.style.maxHeight = 'none';
+    measurer.style.overflow = 'visible';
+    measurer.style.visibility = 'hidden';
+    measurer.style.webkitLineClamp = 'unset';
+    measurer.style.whiteSpace = style.whiteSpace;
+    document.body.append(measurer);
+
+    return measurer;
+}
+
+function countDetailLines(element: HTMLElement) {
+    const textNode = element.firstChild;
+    if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return 0;
+
+    const words = [...(textNode.textContent ?? '').matchAll(/\S+/g)];
+    if (!words.length) return 0;
+
+    const range = document.createRange();
+    const lineTops = new Set<number>();
+    for (const word of words) {
+        const start = word.index;
+        if (start === undefined) continue;
+
+        range.setStart(textNode, start);
+        range.setEnd(textNode, start + word[0].length);
+        const top = range.getBoundingClientRect().top;
+        lineTops.add(Math.round(top));
+    }
+
+    range.detach();
+    return lineTops.size;
+}
+
+function truncateDetailToFiveLines(element: HTMLElement, source: string) {
+    const measurer = createDetailMeasurer(element, source);
+    const textNode = measurer.firstChild;
+    if (!textNode || textNode.nodeType !== Node.TEXT_NODE) {
+        measurer.remove();
+        return source;
+    }
+
+    const words = [...source.matchAll(/\S+/g)];
+    const style = getComputedStyle(measurer);
+    const lineHeight = Number.parseFloat(style.lineHeight);
+    const range = document.createRange();
+    const wordLines: Array<{ word: RegExpMatchArray; line: number }> = [];
+    let firstLineTop: number | undefined;
+
+    for (const word of words) {
+        const start = word.index;
+        if (start === undefined) continue;
+
+        range.setStart(textNode, start);
+        range.setEnd(textNode, start + word[0].length);
+        const top = range.getBoundingClientRect().top;
+        firstLineTop ??= top;
+
+        if (lineHeight > 0) {
+            wordLines.push({ word, line: Math.round((top - firstLineTop) / lineHeight) });
+        }
+    }
+
+    if (wordLines.length === words.length && wordLines.every(({ line }) => line < 5)) {
+        range.detach();
+        measurer.remove();
+        return source;
+    }
+
+    const sentenceCandidates = new Map<number, string[]>();
+    for (const ending of source.matchAll(/[.!?…]+(?=\s|$)/g)) {
+        const endingStart = ending.index;
+        if (endingStart === undefined || firstLineTop === undefined || lineHeight <= 0) continue;
+
+        range.setStart(textNode, endingStart + ending[0].length - 1);
+        range.setEnd(textNode, endingStart + ending[0].length);
+        const line = Math.round((range.getBoundingClientRect().top - firstLineTop) / lineHeight);
+        if (line < 0 || line >= 5) continue;
+
+        const sentence = source.slice(0, endingStart + ending[0].length)
+            .trimEnd()
+            .replace(/[.!?…]+$/, '.');
+        const candidates = sentenceCandidates.get(line) ?? [];
+        candidates.push(sentence);
+        sentenceCandidates.set(line, candidates);
+    }
+
+    range.detach();
+    for (const line of [4, 3, 2]) {
+        const candidates = sentenceCandidates.get(line) ?? [];
+        for (let index = candidates.length - 1; index >= 0; index -= 1) {
+            const candidate = candidates[index];
+            if (!candidate) continue;
+
+            measurer.textContent = candidate;
+            if (countDetailLines(measurer) <= 5) {
+                measurer.remove();
+                return candidate;
+            }
+        }
+    }
+
+    let candidate = '';
+    for (let index = wordLines.length - 1; index >= 0; index -= 1) {
+        const entry = wordLines[index];
+        if (!entry || entry.line > 2 || entry.line < 0) continue;
+
+        const start = entry.word.index;
+        if (start === undefined) continue;
+        candidate = source.slice(0, start + entry.word[0].length)
+            .trimEnd()
+            .replace(/[.!?…]+$/, '') + '.';
+        measurer.textContent = candidate;
+        if (countDetailLines(measurer) <= 5) break;
+        candidate = '';
+    }
+
+    measurer.remove();
+    return candidate || source;
+}
+
+async function updateDisplayedDetails() {
+    await nextTick();
+
+    const isMobile = window.matchMedia('(max-width: 639px)').matches;
+    const nextDetails = new Map<number, string>();
+
+    for (const item of props.items) {
+        const detail = item.detalle ?? '';
+        const element = detailElements.get(item.id);
+        nextDetails.set(
+            item.id,
+            isMobile && element ? truncateDetailToFiveLines(element, detail) : detail,
+        );
+    }
+
+    displayedDetails.value = nextDetails;
+}
+
+function goBack() {
+    const additionalOffset = props.returnSection === 'coloresMelamina' ? 8 : 0;
+    void navigateToHomeSection(props.returnSection, additionalOffset);
+}
+
+function bandStyle(item: MaterialSample, index: number): CSSProperties {
     return {
         ...backgroundStyle(item),
         minHeight: `calc(100dvh - ${scrollOffset.value}px)`,
         scrollMarginTop: `${scrollOffset.value}px`,
+        transitionDelay: `${Math.min(index, 4) * 35}ms`,
     };
+}
+
+function clearBandEntryDelay(element: Element) {
+    if (element instanceof HTMLElement) element.style.transitionDelay = '';
 }
 
 function setBandRef(id: number, element: Element | ComponentPublicInstance | null) {
@@ -244,6 +415,7 @@ function scrollToSample(id: number) {
 
 watch(() => props.items, async () => {
     await updateBands();
+    await updateDisplayedDetails();
 }, { immediate: true });
 
 function updateActiveBand() {
@@ -291,6 +463,7 @@ onMounted(() => {
 
     updateScrollOffset();
     window.addEventListener('resize', updateScrollOffset);
+    window.addEventListener('resize', updateDisplayedDetails);
     window.addEventListener('scroll', handleScroll, { passive: true });
     observeBands();
     resizeObserver = new ResizeObserver(updateScrollOffset);
@@ -303,6 +476,7 @@ onBeforeUnmount(() => {
     observer?.disconnect();
     resizeObserver?.disconnect();
     window.removeEventListener('resize', updateScrollOffset);
+    window.removeEventListener('resize', updateDisplayedDetails);
     window.removeEventListener('scroll', handleScroll);
     if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
 });

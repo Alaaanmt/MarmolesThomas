@@ -7,7 +7,7 @@ export function useHomeNavigation() {
     const route = useRoute();
     const router = useRouter();
 
-    async function navigateToHomeSection(section: HomeSection) {
+    async function navigateToHomeSection(section: HomeSection, additionalOffset = 0) {
         const hash = `#${section}`;
         let homeRouteEntered: Promise<void> | undefined;
         let cancelHomeRouteWait = () => {};
@@ -38,7 +38,7 @@ export function useHomeNavigation() {
         }
 
         const headerHeight = document.getElementById('site-navbar')?.getBoundingClientRect().height ?? 96;
-        const top = anchor.getBoundingClientRect().top + window.scrollY - headerHeight;
+        const top = anchor.getBoundingClientRect().top + window.scrollY - headerHeight - additionalOffset;
         window.scrollTo({ top, behavior: 'smooth' });
     }
 

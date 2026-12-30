@@ -521,6 +521,12 @@ const services: Service[] = [
     image: '/img/UsServices/Colores.webp',
     alt: 'Muestras de granito, mármol y cuarzo en distintas tonalidades',
   },
+  {
+    title: 'Nos adaptamos 100% a tu estilo',
+    description: 'Traenos tu idea y la hacemos realidad, o te recomendamos la mejor opción. Elegís el diseño, la distribución y el tipo de manijas que prefieras para que quede exactamente como lo imaginaste.',
+    image: '/img/UsServices/image.png',
+    alt: 'Muestras de terminaciones para muebles de cocina a medida',
+  },
 ];
 
 interface MelamineColor {
